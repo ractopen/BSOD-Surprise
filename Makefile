@@ -1,4 +1,4 @@
-VERSION  := 1.0.0
+VERSION  := 0.0.1
 CC       ?= gcc
 SCANNER  ?= wayland-scanner
 PKG_DEPS := wayland-client cairo pangocairo xkbcommon

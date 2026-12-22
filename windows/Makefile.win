@@ -1,0 +1,36 @@
+# Windows MinGW-w64 / MSYS2 Build Makefile
+# Usage on Windows (MSYS2 UCRT64/MINGW64) or Linux cross-compile:
+#   make -f windows/Makefile.win
+#   make -f windows/Makefile.win CC=x86_64-w64-mingw32-gcc WINDRES=x86_64-w64-mingw32-windres
+
+CC      ?= gcc
+WINDRES ?= windres
+VERSION := 0.0.1
+
+CFLAGS  := -std=c11 -O3 -flto -Wall -Wextra -Werror -Wno-unused-parameter -fomit-frame-pointer -ffunction-sections -fdata-sections
+LDFLAGS := -mwindows -municode -flto -Wl,--gc-sections -s
+LIBS    := -luser32 -lgdi32 -lcomctl32 -lcomdlg32 -lshell32 -lmsimg32 -ladvapi32 -lm
+
+BUILD_DIR := build
+TARGET    := $(BUILD_DIR)/bsod-surprise.exe
+RES_OBJ   := $(BUILD_DIR)/bsod-surprise.res.o
+
+.PHONY: all msi clean
+
+all: $(TARGET)
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+$(RES_OBJ): windows/bsod-surprise.rc windows/app.manifest | $(BUILD_DIR)
+	$(WINDRES) -I windows windows/bsod-surprise.rc -O coff -o $@
+
+$(TARGET): windows/src/main.c $(RES_OBJ) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) windows/src/main.c $(RES_OBJ) $(LDFLAGS) $(LIBS) -o $@
+
+msi: $(TARGET)
+	mkdir -p dist
+	wix build windows/installer/BSOD-Surprise.wxs -arch x64 -o dist/BSOD-Surprise-$(VERSION)-x64.msi
+
+clean:
+	rm -f $(TARGET) $(RES_OBJ)

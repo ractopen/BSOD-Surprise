@@ -2,74 +2,84 @@
 
 # BSOD-Surprise
 
-**Ultra-lightweight native C Wayland Windows BSOD overlay with a smooth sliding text twist.**
+**Ultra-lightweight native C Windows & Linux Wayland BSOD overlay with a smooth sliding text twist — plus a zero-install Web Edition.**
 
-[![Language](https://img.shields.io/badge/Language-C11-0078D7?style=for-the-badge&logo=c&logoColor=white)](#architecture--performance)
-[![Wayland](https://img.shields.io/badge/Protocol-Wayland_Native-0078D7?style=for-the-badge&logo=wayland&logoColor=white)](#wayland-compositor-compatibility)
-[![Binary Size](https://img.shields.io/badge/Binary-~72_KB-1E88E5?style=for-the-badge)](#architecture--performance)
+[![Version](https://img.shields.io/badge/Version-v0.0.1-0078D7?style=for-the-badge)](https://github.com/ractopen/BSOD-Surprise/releases/tag/v0.0.1)
+[![Linux Wayland](https://img.shields.io/badge/Linux-Wayland_Native_(~72_KB)-0078D7?style=for-the-badge&logo=wayland&logoColor=white)](#linux-wayland-quick-start)
+[![Windows](https://img.shields.io/badge/Windows-Win32_MSI_%2F_EXE-006600?style=for-the-badge&logo=windows&logoColor=white)](#windows-edition-classic-control-panel--msi)
+[![Web Edition](https://img.shields.io/badge/Live_Demo-GitHub_Pages-1E88E5?style=for-the-badge&logo=githubpages&logoColor=white)](https://ractopen.github.io/BSOD-Surprise/)
 [![License](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-424242?style=for-the-badge)](LICENSE)
 
-Start with a convincing Windows 10/11 Blue Screen of Death (`0%` -> `99%`), then smoothly slide-reveal your custom message, subtitle, and stop code — all in a single stripped native binary with **0% GPU**, **0% idle CPU**, and **~2 MB RAM while armed**.
+Start with an authentic Windows 10/11 Blue (or Black) Screen of Death (`0%` -> `99%`), then smoothly slide-reveal your custom message, subtitle, and stop code — with **0% GPU**, **0% idle CPU**, **multi-monitor support**, and **every element editable**.
 
-[Preview](#preview) | [Performance](#architecture--performance) | [Quick Start](#quick-start) | [Compositors](#wayland-compositor-compatibility) | [Customization](#customization--presets) | [Manual Build](#manual-compilation)
+**[Try Online (No Install)](https://ractopen.github.io/BSOD-Surprise/)** | [Animated Previews](#animated-previews) | [Windows Edition](#windows-edition-classic-control-panel--msi) | [Linux Wayland](#linux-wayland-quick-start) | [Performance](#architecture--performance) | [Customization](#customization--presets) | [Manual Build](#manual-compilation)
 
 </div>
 
 ---
 
-## Preview
+## Animated Previews
 
 <table>
   <tr>
     <td width="50%">
-      <strong>Phase 1 — Authentic Windows BSOD</strong><br />
-      Snaps instantly onto the overlay layer with hidden cursor, crisp vector QR matrix, and realistic progress ramp (<code>0%</code> to <code>99%</code>).
+      <strong>Blue Mode (<code>mahal</code> — Classic Windows 10/11 Blue)</strong><br />
+      Starts as a real <code>#0078D7</code> BSOD, climbs to 99%, then smoothly slide-reveals your twist message &amp; stop code.
       <br /><br />
-      <img src="assets/phase1-bsod.png" alt="Phase 1 Authentic Windows BSOD" />
+      <img src="assets/demo-blue.gif" alt="Blue BSOD Smooth Slide Reveal GIF" />
     </td>
     <td width="50%">
-      <strong>Phase 2 — Smooth Sliding Twist</strong><br />
-      60fps VSync-locked cubic-eased slide reveal replaces the error copy, progress text, and stop code — with zero text overlap or clipping.
+      <strong>Black Mode (<code>black</code> — Windows 11 Black Screen)</strong><br />
+      Matches the modern <code>#111111</code> Windows 11 Black Screen of Death with the same silky-smooth sliding transition.
       <br /><br />
-      <img src="assets/phase2-twist.png" alt="Phase 2 Smooth Sliding Twist Reveal" />
+      <img src="assets/demo-black.gif" alt="Black BSOD Smooth Slide Reveal GIF" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <strong>Continuous Sliding Ticker (<code>marquee</code>)</strong><br />
+      Smooth horizontal sliding ribbon across the BSOD message slot.
+      <br /><br />
+      <img src="assets/demo-marquee.gif" alt="Continuous Marquee Sliding Ticker GIF" width="70%" />
     </td>
   </tr>
 </table>
 
 ---
 
-## Highlights
+## Three Ways to Run
 
-- **100% Native C11 Machine Code**: No Electron, no Python, no GTK, no Qt, no SDL, no OpenGL/Vulkan context. Compiles to a single `~72 KB` stripped ELF binary linked only against core desktop libraries already resident in RAM (`wayland-client`, `cairo`, `pangocairo`, `xkbcommon`).
-- **Universal Wayland Support**: Uses `zwlr_layer_shell_v1` (`OVERLAY` layer across all monitors with exclusive keyboard focus) on wlroots, Hyprland, KWin, Niri, River, and COSMIC — and **automatically falls back to `xdg_wm_base` fullscreen** on GNOME/Mutter and Weston.
-- **Interactive First-Use Setup & Preset Maker**: Run `bsod-surprise` with no arguments to check your Wayland environment, pick or build a custom preset, optionally generate a keybind snippet for your compositor, and preview live.
-- **Every Text & Visual Element Editable**: Customize message, subtitle, stop code, waiting text, face, hex background color (e.g. `#0078D7` blue or `#111111` Win11 black), font stack, initial BSOD text, URL/support lines, marquee speed, and timings via XDG config files, presets, or CLI flags.
-- **Overlap-Proof Dynamic Typography**: All positions and clip boxes are computed at runtime from exact pixel-sized Pango font metrics (`pango_font_description_set_absolute_size`), preventing text overlap or clipping across any monitor resolution, HiDPI scale, or multi-line message.
-- **Safe & Accidental-Dismiss Proof**: Instant test mode (`bsod-surprise test`) closes with a single `Esc`. Delayed prank mode (`bsod-surprise arm` / `toggle`) ignores stray clicks and keys — dismiss cleanly with **`Ctrl + Q`** or **triple-tap `Esc`** within 1.5 seconds.
-
----
-
-## Architecture & Performance
-
-Measured on an Intel Core i7-8550U / UHD 620 laptop at `1920x1080@60Hz` (Fedora 44 / Hyprland):
-
-| State | Memory (RSS) | CPU Usage | GPU Context | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **Binary on disk** | `~72 KB` | — | None | Stripped native ELF (`-O3 -flto --gc-sections`) |
-| **Armed countdown (`--delay 60`)** | **`2.2 MB`** | **`0.0%`** | **None** | Pure `nanosleep()`; Wayland & SHM buffers are not even allocated yet |
-| **Active 60fps slide transition** | **`~32 MB`** | **`0.13s` total** | **0% (CPU SHM)** | Pre-rendered text bitmaps + dirty-rect-only blits (`wl_surface_damage_buffer`) |
-| **Settled reveal (idle)** | **`~32 MB`** | **`0.0%`** | **0%** | Frame callbacks stop; event loop blocks in `poll()` with 0 wakeups/sec |
-
-### Why It Uses Almost Zero Resources
-
-1. **Lazy Buffer Allocation**: During a countdown (`delay > 0`), the process sleeps before opening a Wayland connection or allocating framebuffers.
-2. **Zero Per-Frame Font Shaping**: Static BSOD elements (`:(`, QR matrix, support lines) are painted once per double-buffer slot. Animated text layers are pre-rendered into compact `ARGB32` surfaces once on configure, so 60fps frames perform only small clipped alpha composites.
-3. **Dirty-Rect Damage Tracking**: Only the three small animated text boxes are damaged and composited per frame — never the full 1080p screen.
-4. **Deterministic Teardown**: Every Wayland proxy, `memfd`, `mmap`, `xkbcommon` object, Cairo surface, and Pango layout is freed cleanly on exit or `SIGINT`/`SIGTERM` (verified with `gcc -fanalyzer`, `-Wall -Wextra -Wpedantic -Werror`).
+| Edition | Best For | Requirements | Link |
+| :--- | :--- | :--- | :--- |
+| **Web Edition (GitHub Pages)** | Zero-install instant use on any PC, laptop, or phone | Any modern browser | [ractopen.github.io/BSOD-Surprise](https://ractopen.github.io/BSOD-Surprise/) |
+| **Windows Native (`.msi` / `.exe`)** | Classic Windows 10 Control Panel UI, multi-monitor cover, global hotkeys, System Tray | Windows 7/8/10/11 (x64), zero external DLLs | [Latest Release](https://github.com/ractopen/BSOD-Surprise/releases/latest) |
+| **Linux Wayland Native (`~72 KB`)** | Hyprland, Sway, Niri, River, KDE KWin, COSMIC, GNOME, Weston | `wayland-client`, `cairo`, `pangocairo`, `xkbcommon` | [Linux Quick Start](#linux-wayland-quick-start) |
 
 ---
 
-## Quick Start
+## Windows Edition (Classic Control Panel + MSI)
+
+Built in pure native C11 Win32 (`user32`, `gdi32`, `comctl32`, `msimg32`) with zero .NET, zero Electron, and zero runtime dependencies:
+
+- **Classic Windows 10 Control Panel UI**: Clean white surface, deep-blue `#003399` header, green `#006600` category sections, native `ComCtl32` v6 controls, built-in Windows color picker (`ChooseColor`), live color swatch, and System Tray icon.
+- **Per-Monitor V2 HiDPI & Multi-Monitor Responsive**: Enumerates all screens via `EnumDisplayMonitors()` with three configurable modes (`all`, `mirror`, `primary`), dynamically scaling typography and layout metrics to every monitor resolution (720p, 1080p, 1440p, 4K, ultrawide, portrait).
+- **Global Hotkeys + Silent Tray Arming**: Register `Ctrl+Alt+B`, `Win+Shift+B`, `Ctrl+Shift+B`, or `Alt+Shift+B` directly inside the UI, hide to System Tray while armed, and dismiss cleanly with `Ctrl+Q` or triple-tap `Esc` (or single `Esc` in Test mode).
+- **Zero-Admin `.msi` Installer**: Per-user WiX MSI installs cleanly into `%LOCALAPPDATA%\Programs\BSOD-Surprise` with Start Menu & Desktop shortcuts and Add/Remove Programs uninstaller.
+- **Shared Config Format**: Saves to `%APPDATA%\BSOD-Surprise\config.conf` using the exact same `key = value` format as Linux Wayland.
+
+### Windows CLI Flags (Optional)
+
+```powershell
+bsod-surprise.exe                        # Opens Classic Control Panel GUI
+bsod-surprise.exe test                   # Instant BSOD preview (Esc exits)
+bsod-surprise.exe test --preset black    # Instant Windows 11 Black Screen preview
+bsod-surprise.exe arm --delay 60         # Silent 60s background countdown
+bsod-surprise.exe test --monitors mirror # Full BSOD mirrored on every monitor
+```
+
+---
+
+## Linux Wayland Quick Start
 
 ### Option A: Interactive Installer (Checks Dependencies + Builds + Installs)
 
@@ -81,94 +91,62 @@ cd BSOD-Surprise
 
 The installer checks your compiler and Wayland/Cairo/Pango libraries, prints the exact package command for your distro if anything is missing, compiles the native binary, installs it (`~/.local/bin` or `/usr/local/bin`), and offers to launch the interactive preset & keybind wizard.
 
-### Option B: Run the Interactive Setup & Preset Maker Anytime
+### Option B: Interactive Setup Wizard & Everyday Commands
 
 ```bash
-bsod-surprise          # launches interactive setup wizard in any terminal
-bsod-surprise doctor   # verifies Wayland socket, shell backend, monitors, and fonts
+bsod-surprise                    # launches interactive setup & custom preset maker
+bsod-surprise doctor             # checks Wayland socket, backend, monitors & fonts
+bsod-surprise test               # instant preview (Esc exits)
+bsod-surprise test black         # preview Windows 11 Black Screen mode
+bsod-surprise test marquee       # preview continuous sliding ticker
+bsod-surprise test --monitors mirror  # mirror BSOD across all connected monitors
+bsod-surprise arm                # arm countdown (default 60s; Ctrl+Q or 3x Esc exits)
+bsod-surprise toggle             # arm if idle, or cancel if already armed/active
+bsod-surprise cancel             # cancel pending countdown or active screen
 ```
 
-### Everyday Commands (No Keybind Required)
+---
 
-```bash
-bsod-surprise test                 # instant preview (Esc to close)
-bsod-surprise test marquee         # preview continuous sliding marquee style
-bsod-surprise test lambing         # preview built-in "lambing" preset
-bsod-surprise arm                  # arm countdown (default 60s; Ctrl+Q or 3x Esc to dismiss)
-bsod-surprise arm -d 15            # arm 15-second countdown
-bsod-surprise toggle               # arm if idle, or cancel if already armed/active
-bsod-surprise cancel               # cancel any pending countdown or active screen
-bsod-surprise status               # show armed/idle state, config path, and active preset
-```
+## Architecture & Performance
+
+Measured on an Intel Core i7-8550U / UHD 620 laptop at `1920x1080@60Hz` (Fedora 44 / Hyprland):
+
+| State | Memory (RSS) | CPU Usage | GPU Context | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **Linux binary on disk** | `~72 KB` | — | None | Stripped native ELF (`-O3 -flto --gc-sections`) |
+| **Armed countdown (`delay=60`)** | **`2.2 MB`** | **`0.0%`** | **None** | Pure `nanosleep()`; Wayland & framebuffers not allocated yet |
+| **Active 60fps slide transition** | **`~32 MB`** | **`0.13s` total** | **0% (CPU SHM)** | Pre-rendered text bitmaps + dirty-rect-only blits |
+| **Settled reveal (idle)** | **`~32 MB`** | **`0.0%`** | **0%** | Frame callbacks stop; blocks in `poll()` (0 wakeups/sec) |
+
+### Why It Uses Almost Zero Resources
+
+1. **Lazy Buffer Allocation**: During a countdown, no Wayland display connection or pixel buffers are allocated until the timer expires.
+2. **Zero Per-Frame Font Shaping**: Static BSOD elements (`:(`, 25x25 vector QR matrix, support lines) paint once; animated text blocks are pre-rendered into compact `ARGB32` / premultiplied DIB surfaces so 60fps frames only perform small clipped alpha composites.
+3. **Overlap-Proof Dynamic Layout**: Every font size is set in exact pixels and every block height is measured before placing the next block — preventing clipping or overlapping text on any resolution, DPI, or multi-line message.
+4. **Deterministic Cleanup**: Verified with `-Wall -Wextra -Wpedantic -Werror` and `gcc -fanalyzer` (zero leaks).
 
 ---
 
 ## Wayland Compositor Compatibility
 
-`bsod-surprise` works across virtually all Wayland compositors without requiring Hyprland or any specific keybind setup:
+Works across virtually all Wayland compositors without requiring Hyprland or any specific keybind setup:
 
-| Compositor / Desktop | Backend Used | Multi-Monitor Cover | Notes |
-| :--- | :--- | :--- | :--- |
-| **Hyprland** | `zwlr_layer_shell_v1` | Yes (all outputs) | Native overlay above bars & fullscreen apps |
-| **Sway / River / Wayfire / Labwc** | `zwlr_layer_shell_v1` | Yes (all outputs) | Native wlroots overlay |
-| **Niri** | `zwlr_layer_shell_v1` | Yes (all outputs) | Native overlay |
-| **KDE Plasma (KWin)** | `zwlr_layer_shell_v1` | Yes (all outputs) | Native overlay |
-| **COSMIC** | `zwlr_layer_shell_v1` | Yes (all outputs) | Native overlay |
-| **GNOME (Mutter) / Weston** | `xdg_wm_base` fallback | Primary fullscreen | Automatic fallback; can force via `--backend xdg` |
-
-### Optional Keybind Snippets (If You Want a Discreet Hotkey)
-
-Binding **`bsod-surprise toggle`** lets you press once to arm your configured countdown (e.g., 60s) and press again to cancel silently. You can use any key combination you prefer, or skip keybinds entirely and run `bsod-surprise arm` from a terminal.
+| Compositor / Desktop | Backend Used | Multi-Monitor Modes (`all` / `mirror` / `primary`) |
+| :--- | :--- | :--- |
+| **Hyprland** | `zwlr_layer_shell_v1` | Full native overlay on all outputs |
+| **Sway / River / Wayfire / Labwc** | `zwlr_layer_shell_v1` | Full native overlay on all outputs |
+| **Niri / KDE Plasma (KWin) / COSMIC** | `zwlr_layer_shell_v1` | Full native overlay on all outputs |
+| **GNOME (Mutter) / Weston** | `xdg_wm_base` fallback | Automatic fullscreen fallback (`--backend xdg`) |
 
 <details>
-<summary><strong>Hyprland</strong> (<code>hyprland.conf</code> or <code>hyprland.lua</code>)</summary>
+<summary><strong>Optional Compositor Keybind Snippets</strong> (bind <code>bsod-surprise toggle</code>)</summary>
 
-```ini
-# hyprland.conf
-bind = SUPER SHIFT, B, exec, bsod-surprise toggle
-```
-
-```lua
--- hyprland.lua
-hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("bsod-surprise toggle"))
-```
-
-</details>
-
-<details>
-<summary><strong>Sway</strong> (<code>~/.config/sway/config</code>)</summary>
-
-```ini
-bindsym $mod+Shift+b exec bsod-surprise toggle
-```
-
-</details>
-
-<details>
-<summary><strong>Niri</strong> (<code>~/.config/niri/config.kdl</code>)</summary>
-
-```kdl
-binds {
-    Mod+Shift+B { spawn "bsod-surprise" "toggle"; }
-}
-```
-
-</details>
-
-<details>
-<summary><strong>River</strong> (<code>~/.config/river/init</code>)</summary>
-
-```sh
-riverctl map normal Super+Shift B spawn 'bsod-surprise toggle'
-```
-
-</details>
-
-<details>
-<summary><strong>KDE Plasma & GNOME</strong> (GUI Shortcuts)</summary>
-
-- **KDE Plasma**: System Settings -> Keyboard -> Shortcuts -> Add New -> Command -> `bsod-surprise toggle`.
-- **GNOME**: Settings -> Keyboard -> View and Customize Shortcuts -> Custom Shortcuts -> Command: `bsod-surprise toggle`.
+- **Hyprland (`hyprland.conf`)**: `bind = SUPER SHIFT, B, exec, bsod-surprise toggle`
+- **Hyprland (`hyprland.lua`)**: `hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("bsod-surprise toggle"))`
+- **Sway (`~/.config/sway/config`)**: `bindsym $mod+Shift+b exec bsod-surprise toggle`
+- **Niri (`~/.config/niri/config.kdl`)**: `Mod+Shift+B { spawn "bsod-surprise" "toggle"; }`
+- **River (`~/.config/river/init`)**: `riverctl map normal Super+Shift B spawn 'bsod-surprise toggle'`
+- **KDE Plasma / GNOME**: System Settings -> Keyboard Shortcuts -> Add custom command `bsod-surprise toggle`.
 
 </details>
 
@@ -176,114 +154,78 @@ riverctl map normal Super+Shift B spawn 'bsod-surprise toggle'
 
 ## Customization & Presets
 
-Follows the **XDG Base Directory Specification** (`$XDG_CONFIG_HOME/bsod-surprise/`, defaulting to `~/.config/bsod-surprise/`).
-
-**Configuration Precedence** (highest to lowest):
-1. CLI flags (`--msg`, `--delay`, `--color`, etc.)
-2. User config (`~/.config/bsod-surprise/config.conf`)
-3. Active preset (`~/.config/bsod-surprise/presets/<name>.conf` or built-in)
-4. Compiled-in defaults (`mahal`)
+Uses standard **XDG paths** on Linux (`~/.config/bsod-surprise/config.conf` + `presets/`) and **`%APPDATA%\BSOD-Surprise\config.conf`** on Windows. Both platforms share the exact same config format.
 
 ### Built-in Presets
 
-| Preset | Style | Headline | Stop Code |
-| :--- | :--- | :--- | :--- |
-| `mahal` *(default)* | `reveal` | `Mahal mo pa ba ako?` | `MAHAL_MO_PA_BA_AKO` |
-| `marquee` | `marquee` | `Mahal mo pa ba ako?` (continuous ticker) | `MAHAL_MO_PA_BA_AKO` |
-| `lambing` | `reveal` | `Pahug nga ako :(` | `CRITICAL_LAMBING_DEFICIENCY` |
-| `miss` | `reveal` | `Miss na kita.` | `MISS_NA_KITA_OVERFLOW` |
-| `classic` | `classic` | Pure Windows BSOD (stalls at 99%) | `CRITICAL_PROCESS_DIED` |
-
-### Managing & Creating Custom Presets
-
-```bash
-bsod-surprise presets             # list all built-in and custom presets
-bsod-surprise init                # generate commented ~/.config/bsod-surprise/config.conf
-bsod-surprise use marquee         # set default preset for `arm` and `toggle`
-bsod-surprise edit                # edit ~/.config/bsod-surprise/config.conf in $EDITOR
-bsod-surprise edit anniversary    # create/edit ~/.config/bsod-surprise/presets/anniversary.conf
-bsod-surprise test anniversary    # preview custom preset immediately
-```
+| Preset | Theme Color | Style | Headline | Stop Code |
+| :--- | :--- | :--- | :--- | :--- |
+| `mahal` *(default)* | `#0078D7` (Blue) | `reveal` | `Mahal mo pa ba ako?` | `MAHAL_MO_PA_BA_AKO` |
+| `black` | `#111111` (Win11 Black) | `reveal` | `Mahal mo pa ba ako?` | `MAHAL_MO_PA_BA_AKO` |
+| `marquee` | `#0078D7` (Blue) | `marquee` | `Mahal mo pa ba ako?` (ticker) | `MAHAL_MO_PA_BA_AKO` |
+| `lambing` | `#0078D7` (Blue) | `reveal` | `Pahug nga ako :(` | `CRITICAL_LAMBING_DEFICIENCY` |
+| `miss` | `#0078D7` (Blue) | `reveal` | `Miss na kita.` | `MISS_NA_KITA_OVERFLOW` |
+| `classic` | `#0078D7` (Blue) | `classic` | Pure Windows BSOD (99%) | `CRITICAL_PROCESS_DIED` |
 
 ### All Editable Config Keys & CLI Flags
 
-Every field in the BSOD can be customized in `config.conf`, in a preset file (`~/.config/bsod-surprise/presets/<name>.conf`), or on the command line (see [`examples/anniversary.conf`](examples/anniversary.conf)):
-
 | Config Key | CLI Flag | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `preset` | `-p, --preset <name>` | `mahal` | Base preset to load |
-| `delay` | `-d, --delay <sec>` | `60` | Countdown seconds before overlay appears (`0` via `-n`/`--now`) |
-| `twist_delay` | `-t, --twist-delay <sec>` | `3.0` | Seconds of authentic BSOD before sliding twist begins |
-| `style` | `-s, --style <mode>` | `reveal` | `reveal` (slide-in), `marquee` (continuous ticker), or `classic` |
+| `preset` | `-p, --preset <name>` | `mahal` | Base preset (`mahal`, `black`, `marquee`, `lambing`, `miss`, `classic`, or custom) |
+| `delay` | `-d, --delay <sec>` | `60` | Countdown seconds before overlay appears (`0` via `-n` / `test`) |
+| `twist_delay` | `-t, --twist-delay <sec>` | `3.0` | Seconds of legit BSOD before sliding twist begins |
+| `style` | `-s, --style <mode>` | `reveal` | `reveal`, `marquee`, or `classic` |
+| `monitors` | `--monitors <mode>` | `all` | `all` (BSOD + cover), `mirror` (BSOD on all monitors), or `primary` |
 | `marquee_speed` | `--marquee-speed <px>` | `155` | Horizontal scroll speed in pixels/sec (`marquee` style) |
 | `face` | `--face <text>` | `:(` | Large top emoticon |
-| `color` | `--color <#RRGGBB>` | `#0078D7` | Background hex color (`#0078D7` Win10/11 blue, `#111111` Win11 black) |
-| `font` | `--font <family>` | `Segoe UI, Noto Sans, ...` | Comma-separated Pango/Fontconfig family fallback list |
+| `color` | `--color <#RRGGBB>` | `#0078D7` | Background hex color (`#0078D7` blue, `#111111` Win11 black, or any hex) |
+| `font` | `--font <family>` | `Segoe UI, Noto Sans, ...` | Font family fallback stack |
 | `msg` | `-m, --msg <text>` | `Mahal mo pa ba ako?` | Twist headline message |
 | `sub` | `--sub <text>` | *(see preset)* | Twist subtitle (supports `\n` for line breaks) |
 | `stopcode` | `--stopcode <text>` | `MAHAL_MO_PA_BA_AKO` | Stop code shown after twist |
-| `wait_text` | `--wait-text <text>` | `Waiting for your answer...` | Text replacing `99% complete` after twist |
-| `bsod_msg` | `--bsod-msg <text>` | *(classic Windows copy)* | Initial BSOD paragraph before twist (supports `\n`) |
-| `initial_stopcode` | `--initial-stopcode <s>` | `CRITICAL_PROCESS_DIED` | Initial stop code before twist |
+| `wait_text` | `--wait-text <text>` | `Waiting for your answer...` | Replacement for `99% complete` |
+| `bsod_msg` | `--bsod-msg <text>` | *(Windows copy)* | Initial Phase 1 BSOD message |
+| `initial_stopcode` | `--initial-stopcode <s>` | `CRITICAL_PROCESS_DIED` | Initial Phase 1 stop code |
 | `url_text` | `--url-text <text>` | *(windows.com/stopcode)* | Support URL line next to QR code |
 | `support_text` | `--support-text <text>` | *(call a support person)* | Support label line above stop code |
-| `strict` | `--strict` / `--easy-exit` | `true` if `delay > 0` | Require `Ctrl+Q` or triple-`Esc` to dismiss |
-| — | `--backend <mode>` | `auto` | Force Wayland backend: `auto`, `layer`, or `xdg` |
+| `strict` | `--strict` / `--easy-exit` | `true` when armed | Require `Ctrl+Q` or triple-`Esc` to dismiss |
 
 ---
 
 ## Manual Compilation
 
-### 1. Install Build Dependencies
+### Linux (Wayland)
 
-- **Arch Linux / CachyOS / EndeavourOS / Manjaro:**
-  ```bash
-  sudo pacman -S --needed base-devel wayland wayland-protocols cairo pango libxkbcommon
-  ```
-- **Fedora / Nobara / RHEL:**
-  ```bash
-  sudo dnf install gcc make pkgconf-pkg-config wayland-devel wayland-protocols-devel cairo-devel pango-devel libxkbcommon-devel
-  ```
-- **Debian / Ubuntu / Pop!_OS / Linux Mint:**
-  ```bash
-  sudo apt update && sudo apt install build-essential pkg-config libwayland-dev wayland-protocols libcairo2-dev libpango1.0-dev libxkbcommon-dev
-  ```
-- **openSUSE:**
-  ```bash
-  sudo zypper install gcc make pkg-config wayland-devel wayland-protocols-devel cairo-devel pango-devel libxkbcommon-devel
-  ```
-- **Void Linux:**
-  ```bash
-  sudo xbps-install -S base-devel pkg-config wayland-devel wayland-protocols cairo-devel pango-devel libxkbcommon-devel
-  ```
-- **Alpine Linux:**
-  ```bash
-  sudo apk add build-base pkgconf wayland-dev wayland-protocols cairo-dev pango-dev libxkbcommon-dev
-  ```
+**1. Install dependencies:**
+- **Arch / CachyOS / Manjaro:** `sudo pacman -S --needed base-devel wayland wayland-protocols cairo pango libxkbcommon`
+- **Fedora / Nobara / RHEL:** `sudo dnf install gcc make pkgconf-pkg-config wayland-devel wayland-protocols-devel cairo-devel pango-devel libxkbcommon-devel`
+- **Debian / Ubuntu / Pop!_OS:** `sudo apt update && sudo apt install build-essential pkg-config libwayland-dev wayland-protocols libcairo2-dev libpango1.0-dev libxkbcommon-dev`
+- **openSUSE:** `sudo zypper install gcc make pkg-config wayland-devel wayland-protocols-devel cairo-devel pango-devel libxkbcommon-devel`
+- **Void Linux:** `sudo xbps-install -S base-devel pkg-config wayland-devel wayland-protocols cairo-devel pango-devel libxkbcommon-devel`
+- **Alpine Linux:** `sudo apk add build-base pkgconf wayland-dev wayland-protocols cairo-dev pango-dev libxkbcommon-dev`
 
-### 2. Verify, Compile & Install
-
+**2. Compile & install:**
 ```bash
 git clone https://github.com/ractopen/BSOD-Surprise.git
 cd BSOD-Surprise
-
-make check-deps       # verify compiler, wayland-scanner, and pkg-config libs
-make                  # native -O3 -march=native -flto build -> build/bsod-surprise
-make user-install     # install to ~/.local/bin/bsod-surprise (no sudo)
-# OR system-wide:
-sudo make install     # install to /usr/local/bin/bsod-surprise
+make check-deps
+make
+make user-install    # ~/.local/bin/bsod-surprise (or `sudo make install` for /usr/local/bin)
+make package         # builds portable dist/bsod-surprise-0.0.1-linux-<arch>.tar.gz
 ```
 
-### 3. Packaging & Portable Release Tarball
+### Windows (`.exe` + `.msi`)
 
-Build a portable release archive (compiled with `-mtune=generic` for any x86-64/aarch64 CPU + SHA-256 checksum):
+Using **MSYS2 (MinGW64 / UCRT64)** and **WiX Toolset v5**:
 
-```bash
-make package          # outputs dist/bsod-surprise-1.0.0-linux-<arch>.tar.gz + .sha256
-make analyze          # run GCC -fanalyzer static leak/safety verification
+```powershell
+# Compile standalone native Win32 executable (~80 KB)
+make -f windows/Makefile.win
+
+# Build per-user Windows MSI installer
+dotnet tool install --global wix --version 5.0.2
+make -f windows/Makefile.win msi
 ```
-
-An Arch Linux [`packaging/PKGBUILD`](packaging/PKGBUILD) is also included for `makepkg -si`.
 
 ---
 
@@ -291,4 +233,4 @@ An Arch Linux [`packaging/PKGBUILD`](packaging/PKGBUILD) is also included for `m
 
 Licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)**.
 
-You are free to use, copy, modify, and share this software for any **noncommercial** purpose (personal use, pranks, education, open-source hacking). Commercial use requires separate written permission from the author. See [LICENSE](LICENSE) for the full legal text.
+Free to use, modify, and share for any **noncommercial** purpose. Commercial use requires separate written permission. See [LICENSE](LICENSE) for full terms.
