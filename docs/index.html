@@ -9,6 +9,7 @@
     --cp-blue: #003399;
     --cp-green: #006600;
     --cp-link: #0066CC;
+    --cp-accent: #0078D7;
     --cp-border: #D9DCE0;
     --cp-bg: #F3F4F6;
     --cp-surface: #FFFFFF;
@@ -31,11 +32,11 @@
   }
 
   .cp-shell {
-    max-width: 1040px;
+    max-width: 1080px;
     margin: 22px auto;
     background: var(--cp-surface);
     border: 1px solid #C8CDD3;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
   }
 
   .cp-titlebar {
@@ -75,23 +76,22 @@
     background: #FFFFFF;
     border: 1px solid #D0D4DA;
     padding: 4px 10px;
-    flex: 1 1 320px;
-    min-width: 220px;
+    flex: 1 1 280px;
   }
 
   .cp-path span.sep { color: #888; }
 
   .cp-body {
-    padding: 20px 28px 26px;
+    padding: 20px 26px 26px;
   }
 
   .cp-header-row {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 22px;
+    gap: 12px;
+    margin-bottom: 16px;
   }
 
   .cp-header-row h1 {
@@ -99,146 +99,236 @@
     font-size: 21px;
     font-weight: 400;
     color: var(--cp-blue);
-    letter-spacing: -0.01em;
   }
 
-  .cp-viewby {
-    font-size: 12.5px;
-    color: var(--cp-muted);
-  }
-
-  .cp-viewby strong {
-    color: var(--cp-link);
-    font-weight: 500;
-  }
-
-  .cp-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 26px 36px;
-  }
-
-  @media (max-width: 780px) {
-    .cp-shell { margin: 0; border-left: 0; border-right: 0; }
-    .cp-body { padding: 16px; }
-    .cp-grid { grid-template-columns: 1fr; gap: 22px; }
-  }
-
-  .cp-category {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .cp-cat-head {
+  .cp-subbar {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 4px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    background: #F7F8FA;
+    border: 1px solid #E1E4E8;
   }
 
-  .cp-cat-head h2 {
+  .cp-subbar-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cp-subbar label {
+    font-size: 12.5px;
+    color: #333;
+  }
+
+  .cp-subbar select, .cp-subbar input {
+    padding: 4px 8px;
+    font-size: 12.5px;
+    border: 1px solid #B5B9C0;
+    background: #FFFFFF;
+    color: #111;
+    font-family: inherit;
+  }
+
+  /* ---------- Clickable Preset Cards ---------- */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 600px) {
+    .cp-shell { margin: 0; border-left: 0; border-right: 0; }
+    .cp-body { padding: 14px; }
+    .preset-grid { grid-template-columns: 1fr; }
+  }
+
+  .preset-card {
+    border: 1px solid #CFD4DC;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .preset-card:hover {
+    border-color: var(--cp-accent);
+    box-shadow: 0 3px 12px rgba(0, 120, 215, 0.14);
+  }
+
+  .preset-card.selected {
+    border-color: var(--cp-accent);
+    box-shadow: 0 0 0 1px var(--cp-accent);
+  }
+
+  /* Live visual BSOD preview thumbnail inside each card */
+  .card-preview {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    padding: 14px 16px;
+    color: #FFFFFF;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    user-select: none;
+  }
+
+  .card-preview-top {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pv-face {
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .pv-msg {
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pv-msg.is-marquee {
+    display: flex;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+
+  .pv-msg.is-marquee span {
+    display: inline-block;
+    padding-right: 28px;
+    animation: mini-marquee 6s linear infinite;
+  }
+
+  @keyframes mini-marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  .pv-sub {
+    font-size: 9.5px;
+    opacity: 0.85;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .pv-bottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .pv-qr {
+    width: 24px;
+    height: 24px;
+    background: #FFFFFF;
+    padding: 2px;
+    flex: 0 0 24px;
+  }
+
+  .pv-stop {
+    font-size: 8.5px;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pv-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 10px;
+    padding: 2px 6px;
+    background: rgba(0, 0, 0, 0.35);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    letter-spacing: 0.02em;
+  }
+
+  .pv-badge.edited {
+    background: #107C10;
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
+  .card-info {
+    padding: 11px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .card-title {
     margin: 0;
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 600;
     color: var(--cp-green);
   }
 
-  .cp-icon {
-    width: 24px;
-    height: 24px;
-    flex: 0 0 24px;
+  .card-tag {
+    font-size: 11px;
+    color: var(--cp-muted);
+    background: #F1F3F5;
+    padding: 1px 6px;
+    border: 1px solid #E1E4E8;
   }
 
-  .field {
-    display: grid;
-    grid-template-columns: 108px 1fr;
-    align-items: center;
-    gap: 8px 10px;
-  }
-
-  .field.top { align-items: start; }
-
-  @media (max-width: 480px) {
-    .field { grid-template-columns: 1fr; gap: 4px; }
-  }
-
-  .field label {
-    color: #2B2F36;
-    font-size: 13px;
-  }
-
-  input[type="text"],
-  input[type="number"],
-  select,
-  textarea {
-    width: 100%;
-    font-family: inherit;
-    font-size: 13px;
-    padding: 5px 8px;
-    border: 1px solid #ABADB3;
-    background: #FFFFFF;
-    color: #111;
-    border-radius: 0;
-    outline: none;
-  }
-
-  input:focus, select:focus, textarea:focus {
-    border-color: #0078D7;
-    box-shadow: 0 0 0 1px rgba(0, 120, 215, 0.25);
-  }
-
-  textarea {
-    resize: vertical;
-    min-height: 54px;
-  }
-
-  .row-inline {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-
-  .color-swatch {
-    width: 28px;
-    height: 28px;
-    border: 1px solid #888;
-    padding: 0;
-    cursor: pointer;
-    background: transparent;
-  }
-
-  .chip-btn {
-    padding: 4px 8px;
+  .card-desc {
+    margin: 0;
     font-size: 12px;
-    border: 1px solid #BDBDBD;
-    background: #F4F4F4;
-    color: #222;
-    cursor: pointer;
+    color: var(--cp-muted);
   }
 
-  .chip-btn:hover { background: #E5F1FB; border-color: #0078D7; }
-
-  .cp-btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 4px;
+  .card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 2px;
   }
 
   .btn {
-    padding: 7px 16px;
+    padding: 6px 12px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12.5px;
     border: 1px solid #ADADAD;
-    background: #E1E1E1;
+    background: #EFEFEF;
     color: #111;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
   }
 
   .btn:hover { background: #E5F1FB; border-color: #0078D7; }
@@ -260,52 +350,25 @@
 
   .btn-danger:hover { background: #A92215; }
 
-  .cp-links {
-    list-style: none;
-    margin: 2px 0 0;
-    padding: 0;
+  .cp-footer-links {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #E6E8EC;
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
   }
 
-  .cp-links a {
+  .cp-footer-links a {
     color: var(--cp-link);
     text-decoration: none;
-    font-size: 13px;
+    margin-right: 14px;
   }
 
-  .cp-links a:hover { text-decoration: underline; }
-
-  .cp-note {
-    font-size: 12px;
-    color: var(--cp-muted);
-    margin: 4px 0 0;
-  }
-
-  details.advanced {
-    margin-top: 20px;
-    border-top: 1px solid #E6E8EC;
-    padding-top: 12px;
-  }
-
-  details.advanced summary {
-    cursor: pointer;
-    color: var(--cp-link);
-    font-size: 13px;
-    user-select: none;
-  }
-
-  .advanced-grid {
-    margin-top: 12px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 28px;
-  }
-
-  @media (max-width: 780px) {
-    .advanced-grid { grid-template-columns: 1fr; }
-  }
+  .cp-footer-links a:hover { text-decoration: underline; }
 
   .cp-statusbar {
     display: flex;
@@ -318,6 +381,134 @@
     border-top: 1px solid var(--cp-border);
     font-size: 12px;
     color: #444;
+  }
+
+  /* ---------- Quick Action / Configure Modal ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    z-index: 9000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-win {
+    width: min(620px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border: 1px solid #9FA6B2;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #F7F8FA;
+    border-bottom: 1px solid var(--cp-border);
+  }
+
+  .modal-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cp-blue);
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .field {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .field.top { align-items: start; }
+
+  @media (max-width: 520px) {
+    .field { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+  .field label { font-size: 12.5px; color: #2B2F36; }
+
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 5px 8px;
+    border: 1px solid #ABADB3;
+    background: #FFFFFF;
+    color: #111;
+    outline: none;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--cp-accent);
+  }
+
+  .field textarea { min-height: 54px; resize: vertical; }
+
+  .row-inline {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .color-swatch {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #888;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+  }
+
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #F7F8FA;
+    border-top: 1px solid var(--cp-border);
+  }
+
+  .save-pill {
+    font-size: 12px;
+    color: var(--cp-green);
+    font-weight: 500;
+  }
+
+  details.adv {
+    margin-top: 6px;
+    border-top: 1px solid #E6E8EC;
+    padding-top: 8px;
+  }
+
+  details.adv summary {
+    cursor: pointer;
+    color: var(--cp-link);
+    font-size: 12.5px;
+    user-select: none;
+    margin-bottom: 8px;
   }
 
   /* ---------- Fullscreen BSOD Overlay ---------- */
@@ -334,10 +525,7 @@
     font-family: "Segoe UI", "Noto Sans", Cantarell, "Liberation Sans", sans-serif;
   }
 
-  #bsod-overlay.active {
-    display: flex;
-    align-items: flex-start;
-  }
+  #bsod-overlay.active { display: flex; align-items: flex-start; }
 
   .bsod-container {
     width: min(1060px, 84vw);
@@ -359,14 +547,8 @@
     margin-bottom: clamp(16px, 2.5vh, 28px);
   }
 
-  .bsod-layer {
-    will-change: transform, opacity;
-  }
-
-  .bsod-layer.abs {
-    position: absolute;
-    inset: 0;
-  }
+  .bsod-layer { will-change: transform, opacity; }
+  .bsod-layer.abs { position: absolute; inset: 0; }
 
   .bsod-win-text {
     font-size: clamp(17px, 2.75vmin, 30px);
@@ -422,16 +604,8 @@
     padding: 6px;
   }
 
-  .bsod-qr svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .bsod-info {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
+  .bsod-qr svg { width: 100%; height: 100%; display: block; }
+  .bsod-info { flex: 1 1 auto; min-width: 0; }
 
   .bsod-url {
     font-size: clamp(12.5px, 1.75vmin, 19px);
@@ -456,7 +630,6 @@
     line-height: 1.3;
   }
 
-  /* Invisible touch exit corner (triple-tap top-right on mobile/tablets) */
   #touch-exit-zone {
     position: fixed;
     top: 0;
@@ -476,9 +649,9 @@
           <rect x="3" y="4" width="10" height="6" fill="#FFFFFF"/>
           <rect x="6" y="13" width="4" height="1.5" fill="#4A5568"/>
         </svg>
-        <span>Control Panel — BSOD Surprise (Web Edition v0.0.1)</span>
+        <span>Control Panel — BSOD Surprise (Web Edition v0.0.2)</span>
       </div>
-      <span style="color:#666;">No install required</span>
+      <span style="color:#666;">Auto-saved locally</span>
     </div>
 
     <div class="cp-breadcrumb">
@@ -487,199 +660,155 @@
         <span class="sep">&rsaquo;</span>
         <span>Appearance and Personalization</span>
         <span class="sep">&rsaquo;</span>
-        <strong>BSOD Surprise</strong>
+        <strong>BSOD Surprise Presets</strong>
       </div>
-      <button type="button" class="chip-btn" id="btn-copy-link">Copy Shareable Preset Link</button>
+      <div class="row-inline">
+        <button type="button" class="btn" id="btn-arm-selected">Arm Selected (60s)</button>
+        <button type="button" class="btn" id="btn-reset-all">Reset All</button>
+      </div>
     </div>
 
     <div class="cp-body">
       <div class="cp-header-row">
-        <h1>Adjust your BSOD surprise settings</h1>
-        <div class="cp-viewby">View by: <strong>Classic</strong></div>
+        <h1>Pick a BSOD preset — click Show or Configure</h1>
+        <span style="font-size:12.5px;color:#596069;">View by: <strong style="color:#0066CC;font-weight:500;">Preset Gallery</strong></span>
       </div>
 
-      <div class="cp-grid">
-        <!-- Left column -->
-        <section class="cp-category">
-          <div class="cp-cat-head">
-            <svg class="cp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="2" y="3" width="20" height="16" rx="1.5" fill="#0078D7"/>
-              <text x="6" y="14" fill="#FFFFFF" font-size="9" font-family="Segoe UI, sans-serif">:(</text>
-              <rect x="8" y="20" width="8" height="2" fill="#4A5568"/>
-            </svg>
-            <h2>Presets and Message</h2>
-          </div>
-
-          <div class="field">
-            <label for="preset">Preset</label>
-            <select id="preset">
-              <option value="mahal">mahal — Blue BSOD slide: Mahal mo pa ba ako?</option>
-              <option value="black">black — Win11 Black Screen slide: Mahal mo pa ba ako?</option>
-              <option value="marquee">marquee — Continuous sliding ticker</option>
-              <option value="lambing">lambing — Pahug nga ako :(</option>
-              <option value="miss">miss — Miss na kita.</option>
-              <option value="classic">classic — Pure Windows BSOD (no twist)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="msg">Headline</label>
-            <input type="text" id="msg" />
-          </div>
-
-          <div class="field top">
-            <label for="sub">Subtitle</label>
-            <textarea id="sub"></textarea>
-          </div>
-
-          <div class="field">
-            <label for="stopcode">Stop code</label>
-            <input type="text" id="stopcode" />
-          </div>
-
-          <div class="field">
-            <label for="wait_text">Progress text</label>
-            <input type="text" id="wait_text" />
-          </div>
-        </section>
-
-        <!-- Right column -->
-        <section class="cp-category">
-          <div class="cp-cat-head">
-            <svg class="cp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9.5" fill="#0063B1"/>
-              <circle cx="12" cy="12" r="7" fill="#FFFFFF"/>
-              <path d="M12 7v5l3.5 2" stroke="#0063B1" stroke-width="2" fill="none" stroke-linecap="round"/>
-            </svg>
-            <h2>Timing and Controls</h2>
-          </div>
-
-          <div class="field">
-            <label for="delay">Delay (sec)</label>
-            <input type="number" id="delay" min="0" max="3600" value="60" />
-          </div>
-
-          <div class="field">
-            <label for="twist_delay">Twist after (sec)</label>
-            <input type="number" id="twist_delay" min="0" max="60" step="0.5" value="3.0" />
-          </div>
-
-          <div class="field">
-            <label for="style">Animation</label>
-            <select id="style">
-              <option value="reveal">reveal — Smooth slide-in reveal</option>
-              <option value="marquee">marquee — Continuous horizontal ticker</option>
-              <option value="classic">classic — Authentic BSOD only</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="color_hex">Theme color</label>
-            <div class="row-inline">
-              <input type="text" id="color_hex" style="width:94px;" value="#0078D7" />
-              <input type="color" id="color_picker" class="color-swatch" value="#0078D7" title="Pick color" />
-              <button type="button" class="chip-btn" data-color="#0078D7">Win Blue</button>
-              <button type="button" class="chip-btn" data-color="#111111">Win11 Black</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="face">Face</label>
-            <input type="text" id="face" style="width:94px;" value=":(" />
-          </div>
-        </section>
-
-        <!-- Bottom-left: Actions -->
-        <section class="cp-category">
-          <div class="cp-cat-head">
-            <svg class="cp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="2" fill="#008272"/>
-              <polygon points="9,7 18,12 9,17" fill="#FFFFFF"/>
-            </svg>
-            <h2>Launch and Test</h2>
-          </div>
-
-          <div class="cp-btn-row">
-            <button type="button" class="btn btn-primary" id="btn-test">Test Now (Fullscreen)</button>
-            <button type="button" class="btn" id="btn-arm">Arm Countdown (60s)</button>
-            <button type="button" class="btn" id="btn-reset">Reset Defaults</button>
-          </div>
-          <p class="cp-note">
-            Test mode: press <strong>Esc</strong> to exit immediately.<br />
-            Armed mode: <strong>Ctrl + Q</strong>, triple-tap <strong>Esc</strong>, or frantic key-mashing (8 keys in 1.5s) auto-closes safely (mobile: triple-tap top-right corner).
-          </p>
-        </section>
-
-        <!-- Bottom-right: Native Desktop Installers -->
-        <section class="cp-category">
-          <div class="cp-cat-head">
-            <svg class="cp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2" fill="#107C10"/>
-              <path d="M12 6v8m0 0l-3.5-3.5M12 14l3.5-3.5M7 17h10" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/>
-            </svg>
-            <h2>Native Desktop Apps (Multi-Monitor &amp; Hotkeys)</h2>
-          </div>
-
-          <ul class="cp-links">
-            <li><a href="https://github.com/ractopen/BSOD-Surprise/releases/latest" target="_blank" rel="noopener">Download Windows Installer (.msi) &amp; Portable (.exe)</a></li>
-            <li><a href="https://github.com/ractopen/BSOD-Surprise#quick-start" target="_blank" rel="noopener">Install Linux Wayland Native Binary (~72 KB, 0% GPU)</a></li>
-            <li><a href="https://github.com/ractopen/BSOD-Surprise" target="_blank" rel="noopener">View Source Code &amp; Documentation on GitHub</a></li>
-          </ul>
-          <p class="cp-note">
-            Want multi-monitor cover, hidden global hotkeys, and 2 MB armed RAM? Use the native Windows or Linux Wayland app.
-          </p>
-        </section>
-      </div>
-
-      <details class="advanced">
-        <summary>Advanced BSOD text &amp; speed settings (every element editable)</summary>
-        <div class="advanced-grid">
-          <div class="field top">
-            <label for="bsod_msg">Initial BSOD text</label>
-            <textarea id="bsod_msg"></textarea>
-          </div>
-          <div class="field">
-            <label for="initial_stopcode">Initial stop code</label>
-            <input type="text" id="initial_stopcode" />
-          </div>
-          <div class="field">
-            <label for="url_text">QR URL line</label>
-            <input type="text" id="url_text" />
-          </div>
-          <div class="field">
-            <label for="support_text">Support label</label>
-            <input type="text" id="support_text" />
-          </div>
-          <div class="field">
-            <label for="marquee_speed">Marquee px/s</label>
-            <input type="number" id="marquee_speed" min="30" max="800" value="155" />
-          </div>
+      <div class="cp-subbar">
+        <div class="cp-subbar-group">
+          <label for="quick-delay">Arm countdown:</label>
+          <select id="quick-delay">
+            <option value="0">Instant (0s)</option>
+            <option value="10">10 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60" selected>1 minute (60s)</option>
+            <option value="120">2 minutes (120s)</option>
+          </select>
+          <span style="font-size:12px;color:#596069;">
+            Tip: <strong>Show</strong> runs immediately (<code>Esc</code> exits). <strong>Arm</strong> waits then locks (<code>Ctrl+Q</code>, <code>3x Esc</code>, or frantic key-mashing auto-closes safely).
+          </span>
         </div>
-      </details>
+      </div>
+
+      <section class="preset-grid" id="preset-grid" aria-label="BSOD Presets"></section>
+
+      <div class="cp-footer-links">
+        <div>
+          <strong style="color:#006600;margin-right:10px;">Native Desktop Apps:</strong>
+          <a href="https://github.com/ractopen/BSOD-Surprise/releases/latest" target="_blank" rel="noopener">Windows Installer (.msi) &amp; Portable (.exe)</a>
+          <a href="https://github.com/ractopen/BSOD-Surprise#linux-wayland-quick-start" target="_blank" rel="noopener">Linux Wayland (~72 KB)</a>
+          <a href="https://github.com/ractopen/BSOD-Surprise" target="_blank" rel="noopener">GitHub Repo</a>
+        </div>
+        <span style="color:#596069;">Multi-monitor + Global Hotkeys available in native apps</span>
+      </div>
     </div>
 
     <div class="cp-statusbar">
-      <span id="status-text">Status: Ready</span>
-      <span>PolyForm Noncommercial License 1.0.0 — BSOD-Surprise v0.0.1</span>
+      <span id="status-text">Status: Ready — edits auto-save to browser storage</span>
+      <span>PolyForm Noncommercial License 1.0.0 — BSOD-Surprise v0.0.2</span>
     </div>
   </main>
+
+  <!-- Configure Preset Modal (only opens when user clicks Configure) -->
+  <div class="modal-backdrop" id="cfg-modal" role="dialog" aria-modal="true" aria-labelledby="cfg-title">
+    <div class="modal-win">
+      <div class="modal-head">
+        <h2 id="cfg-title">Configure Preset</h2>
+        <button type="button" class="btn" id="cfg-close" style="padding:3px 10px;">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="m-msg">Headline</label>
+          <input type="text" id="m-msg" />
+        </div>
+        <div class="field top">
+          <label for="m-sub">Subtitle</label>
+          <textarea id="m-sub"></textarea>
+        </div>
+        <div class="field">
+          <label for="m-stopcode">Stop code</label>
+          <input type="text" id="m-stopcode" />
+        </div>
+        <div class="field">
+          <label for="m-wait">Progress text</label>
+          <input type="text" id="m-wait" />
+        </div>
+        <div class="field">
+          <label for="m-style">Animation</label>
+          <select id="m-style">
+            <option value="reveal">reveal — Smooth slide-in reveal</option>
+            <option value="marquee">marquee — Continuous horizontal ticker</option>
+            <option value="classic">classic — Authentic BSOD only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m-color">Theme color</label>
+          <div class="row-inline">
+            <input type="text" id="m-color" style="width:94px;" />
+            <input type="color" id="m-picker" class="color-swatch" />
+            <button type="button" class="btn" data-mcolor="#0078D7" style="padding:4px 8px;">Win Blue</button>
+            <button type="button" class="btn" data-mcolor="#111111" style="padding:4px 8px;">Win11 Black</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="m-face">Face / Twist</label>
+          <div class="row-inline">
+            <input type="text" id="m-face" style="width:74px;" />
+            <label for="m-twist" style="font-size:12px;">Twist after (sec):</label>
+            <input type="number" id="m-twist" min="0" max="60" step="0.5" style="width:78px;" />
+          </div>
+        </div>
+
+        <details class="adv">
+          <summary>Advanced BSOD text &amp; marquee speed</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="field top">
+              <label for="m-bsod">Initial BSOD</label>
+              <textarea id="m-bsod"></textarea>
+            </div>
+            <div class="field">
+              <label for="m-initstop">Initial stop</label>
+              <input type="text" id="m-initstop" />
+            </div>
+            <div class="field">
+              <label for="m-url">QR URL line</label>
+              <input type="text" id="m-url" />
+            </div>
+            <div class="field">
+              <label for="m-sup">Support line</label>
+              <input type="text" id="m-sup" />
+            </div>
+            <div class="field">
+              <label for="m-speed">Marquee px/s</label>
+              <input type="number" id="m-speed" min="30" max="800" style="width:94px;" />
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="modal-foot">
+        <span class="save-pill" id="cfg-save-state">Auto-saved to browser</span>
+        <div class="row-inline">
+          <button type="button" class="btn" id="cfg-copy">Copy Link</button>
+          <button type="button" class="btn" id="cfg-reset">Reset Preset</button>
+          <button type="button" class="btn btn-primary" id="cfg-show">Show Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Fullscreen BSOD Overlay -->
   <div id="bsod-overlay" aria-hidden="true">
     <div id="touch-exit-zone"></div>
     <div class="bsod-container">
       <div class="bsod-face" id="b-face">:(</div>
-
       <div class="bsod-msg-slot" id="b-msg-slot">
         <div class="bsod-layer bsod-win-text" id="b-win-msg"></div>
         <div class="bsod-layer abs" id="b-twist-msg"></div>
       </div>
-
       <div class="bsod-prog-slot" id="b-prog-slot">
         <div class="bsod-layer" id="b-win-prog">0% complete</div>
         <div class="bsod-layer abs" id="b-twist-prog"></div>
       </div>
-
       <div class="bsod-bottom">
         <div class="bsod-qr" id="b-qr"></div>
         <div class="bsod-info">
@@ -696,7 +825,8 @@
 
 <script>
 (() => {
-  const DEFAULTS = {
+  const STORAGE_KEY = "bsod_surprise_v002";
+  const BASE_TEXT = {
     bsod_msg: "Your PC ran into a problem and needs to restart. We're\njust collecting some error info, and then we'll restart for\nyou.",
     initial_stopcode: "CRITICAL_PROCESS_DIED",
     url_text: "For more information about this issue and possible fixes, visit https://www.windows.com/stopcode",
@@ -704,41 +834,48 @@
     marquee_speed: 155
   };
 
-  const PRESETS = {
-    mahal: {
-      style: "reveal", delay: 60, twist_delay: 3.0, face: ":(", color: "#0078D7",
+  const DEFAULT_PRESETS = [
+    {
+      id: "mahal", title: "Blue Mode (Mahal)", desc: "Classic Windows 10/11 Blue -> smooth slide reveal",
+      style: "reveal", twist_delay: 3.0, face: ":(", color: "#0078D7",
       msg: "Mahal mo pa ba ako?",
       sub: "Your PC is actually fine. System requires an honest answer\nbefore returning to normal operation.",
       stopcode: "MAHAL_MO_PA_BA_AKO", wait_text: "Waiting for your answer..."
     },
-    black: {
-      style: "reveal", delay: 60, twist_delay: 3.0, face: ":(", color: "#111111",
+    {
+      id: "black", title: "Black Mode (Win 11)", desc: "Modern Windows 11 Black Screen -> smooth slide reveal",
+      style: "reveal", twist_delay: 3.0, face: ":(", color: "#111111",
       msg: "Mahal mo pa ba ako?",
       sub: "Your PC is actually fine. System requires an honest answer\nbefore returning to normal operation.",
       stopcode: "MAHAL_MO_PA_BA_AKO", wait_text: "Waiting for your answer..."
     },
-    marquee: {
-      style: "marquee", delay: 60, twist_delay: 3.0, face: ":(", color: "#0078D7",
+    {
+      id: "marquee", title: "Sliding Ticker", desc: "Continuous smooth horizontal sliding marquee text",
+      style: "marquee", twist_delay: 3.0, face: ":(", color: "#0078D7",
       msg: "Mahal mo pa ba ako?", sub: "",
       stopcode: "MAHAL_MO_PA_BA_AKO", wait_text: "Waiting for your answer..."
     },
-    lambing: {
-      style: "reveal", delay: 60, twist_delay: 3.0, face: ":(", color: "#0078D7",
+    {
+      id: "lambing", title: "Lambing Error", desc: "Cute crash demanding an immediate hug",
+      style: "reveal", twist_delay: 3.0, face: ":(", color: "#0078D7",
       msg: "Pahug nga ako :(",
       sub: "Critical shortage of lambing detected.\nPlease hug your boyfriend immediately to continue.",
       stopcode: "CRITICAL_LAMBING_DEFICIENCY", wait_text: "Waiting for hug..."
     },
-    miss: {
-      style: "reveal", delay: 60, twist_delay: 3.0, face: ":(", color: "#0078D7",
+    {
+      id: "miss", title: "Miss Na Kita", desc: "System halted due to missing-you overflow",
+      style: "reveal", twist_delay: 3.0, face: ":(", color: "#0078D7",
       msg: "Miss na kita.",
       sub: "System halted due to excessive missing-you levels.\nNo restart needed, just come here.",
       stopcode: "MISS_NA_KITA_OVERFLOW", wait_text: "Waiting for you..."
     },
-    classic: {
-      style: "classic", delay: 60, twist_delay: 6.0, face: ":(", color: "#0078D7",
-      msg: "", sub: "", stopcode: "CRITICAL_PROCESS_DIED", wait_text: "99% complete"
+    {
+      id: "classic", title: "Classic BSOD", desc: "Pure authentic Windows BSOD with no twist (99%)",
+      style: "classic", twist_delay: 6.0, face: ":(", color: "#0078D7",
+      msg: "Your PC ran into a problem...", sub: "",
+      stopcode: "CRITICAL_PROCESS_DIED", wait_text: "99% complete"
     }
-  };
+  ];
 
   const $ = (id) => document.getElementById(id);
   const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -748,122 +885,200 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   };
 
-  let armedTimer = null;
-  let armedEnd = 0;
-  let rafId = null;
-  let overlayActive = false;
-  let strictMode = false;
-  let escTaps = 0;
-  let lastEsc = 0;
-  let mashTimes = [];
-  let touchTaps = 0;
-  let lastTouch = 0;
+  let state = { selectedId: "mahal", delay: 60, overrides: {} };
+  let editingId = null;
+  let armedTimer = null, armedEnd = 0;
+  let rafId = null, overlayActive = false, strictMode = false;
+  let escTaps = 0, lastEsc = 0, mashTimes = [], touchTaps = 0, lastTouch = 0;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          state.selectedId = parsed.selectedId || "mahal";
+          state.delay = Number.isFinite(parsed.delay) ? parsed.delay : 60;
+          state.overrides = parsed.overrides && typeof parsed.overrides === "object" ? parsed.overrides : {};
+        }
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function getPreset(id) {
+    const base = DEFAULT_PRESETS.find((p) => p.id === id) || DEFAULT_PRESETS[0];
+    const ov = state.overrides[base.id] || {};
+    return { ...BASE_TEXT, ...base, ...ov };
+  }
+
+  function isEdited(id) {
+    return Boolean(state.overrides[id] && Object.keys(state.overrides[id]).length > 0);
+  }
 
   function buildQrSvg(color) {
     const N = 25;
     const m = Array.from({ length: N }, () => new Uint8Array(N));
-    const fpos = [[0, 0], [N - 7, 0], [0, N - 7]];
-    for (const [fx, fy] of fpos) {
-      for (let r = 0; r < 7; r++) {
-        for (let c = 0; c < 7; c++) {
+    for (const [fx, fy] of [[0, 0], [N - 7, 0], [0, N - 7]]) {
+      for (let r = 0; r < 7; r++)
+        for (let c = 0; c < 7; c++)
           m[fy + r][fx + c] = (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) ? 1 : 0;
-        }
-      }
     }
-    for (let r = -2; r <= 2; r++) {
-      for (let c = -2; c <= 2; c++) {
+    for (let r = -2; r <= 2; r++)
+      for (let c = -2; c <= 2; c++)
         m[18 + r][18 + c] = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0;
-      }
-    }
-    for (let i = 8; i < N - 8; i++) {
-      m[6][i] = i % 2 === 0 ? 1 : 0;
-      m[i][6] = i % 2 === 0 ? 1 : 0;
-    }
+    for (let i = 8; i < N - 8; i++) { m[6][i] = i % 2 === 0 ? 1 : 0; m[i][6] = i % 2 === 0 ? 1 : 0; }
     m[N - 8][8] = 1;
     let seed = 0x57494E31 >>> 0;
-    for (let r = 0; r < N; r++) {
+    for (let r = 0; r < N; r++)
       for (let c = 0; c < N; c++) {
-        const res = (r < 8 && c < 8) || (r < 8 && c >= N - 8) || (r >= N - 8 && c < 8) ||
-                    r === 6 || c === 6 || (r >= 16 && r <= 20 && c >= 16 && c <= 20);
-        if (res) continue;
+        if ((r < 8 && c < 8) || (r < 8 && c >= N - 8) || (r >= N - 8 && c < 8) || r === 6 || c === 6 || (r >= 16 && r <= 20 && c >= 16 && c <= 20)) continue;
         seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        m[r][c] = ((seed >>> 24) & 1);
+        m[r][c] = (seed >>> 24) & 1;
       }
-    }
     let rects = "";
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
+    for (let r = 0; r < N; r++)
+      for (let c = 0; c < N; c++)
         if (m[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
-      }
-    }
     return `<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges"><g fill="${color}">${rects}</g></svg>`;
   }
 
-  function applyPreset(name) {
-    const p = PRESETS[name] || PRESETS.mahal;
-    $("preset").value = name in PRESETS ? name : "mahal";
-    $("msg").value = p.msg;
-    $("sub").value = p.sub;
-    $("stopcode").value = p.stopcode;
-    $("wait_text").value = p.wait_text;
-    $("style").value = p.style;
-    $("delay").value = p.delay;
-    $("twist_delay").value = p.twist_delay;
-    $("face").value = p.face;
-    setColor(p.color);
-    updateArmLabel();
+  function escHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  function setColor(hex) {
-    if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
-      $("color_hex").value = hex.toUpperCase();
-      $("color_picker").value = hex;
+  function renderCards() {
+    const grid = $("preset-grid");
+    grid.innerHTML = "";
+    for (const def of DEFAULT_PRESETS) {
+      const p = getPreset(def.id);
+      const edited = isEdited(def.id);
+      const card = document.createElement("article");
+      card.className = "preset-card" + (state.selectedId === def.id ? " selected" : "");
+      const headlineHtml = p.style === "marquee"
+        ? `<div class="pv-msg is-marquee"><span>${escHtml(p.msg)} &nbsp;/&nbsp; ${escHtml(p.msg)}</span><span>${escHtml(p.msg)} &nbsp;/&nbsp; ${escHtml(p.msg)}</span></div>`
+        : `<div class="pv-msg">${escHtml(p.style === "classic" ? "Your PC ran into a problem..." : p.msg)}</div>`;
+
+      card.innerHTML = `
+        <div class="card-preview" style="background:${escHtml(p.color)};">
+          <span class="pv-badge ${edited ? "edited" : ""}">${edited ? "Configured" : escHtml(p.style)}</span>
+          <div class="card-preview-top">
+            <div class="pv-face">${escHtml(p.face)}</div>
+            ${headlineHtml}
+            <div class="pv-sub">${escHtml(p.style === "classic" ? "99% complete" : (p.sub || p.wait_text))}</div>
+          </div>
+          <div class="pv-bottom">
+            <div class="pv-qr">${buildQrSvg(p.color)}</div>
+            <div class="pv-stop">Stop code: ${escHtml(p.stopcode)}</div>
+          </div>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-head">
+              <h2 class="card-title">${escHtml(def.title)}</h2>
+              <span class="card-tag">${escHtml(p.style)}</span>
+            </div>
+            <p class="card-desc">${escHtml(def.desc)}</p>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-primary" data-act="show">Show</button>
+            <button type="button" class="btn" data-act="configure">Configure</button>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener("click", (e) => {
+        state.selectedId = def.id;
+        saveState();
+        updateArmBtn();
+        const act = e.target.closest("[data-act]")?.getAttribute("data-act");
+        if (act === "configure") {
+          openConfigModal(def.id);
+        } else {
+          /* Clicking Show or the card preview launches straight up using saved config */
+          startOverlay(getPreset(def.id), false);
+        }
+        renderCards();
+      });
+
+      grid.appendChild(card);
     }
+    updateArmBtn();
   }
 
-  function readCfg() {
-    const col = /^#[0-9a-fA-F]{6}$/.test($("color_hex").value.trim()) ? $("color_hex").value.trim() : "#0078D7";
-    return {
-      preset: $("preset").value,
-      msg: $("msg").value,
-      sub: $("sub").value,
-      stopcode: $("stopcode").value,
-      wait_text: $("wait_text").value,
-      style: $("style").value,
-      delay: Math.max(0, Number($("delay").value) || 0),
-      twist_delay: Math.max(0, Number($("twist_delay").value) || 0),
-      color: col,
-      face: $("face").value || ":(",
-      bsod_msg: $("bsod_msg").value || DEFAULTS.bsod_msg,
-      initial_stopcode: $("initial_stopcode").value || DEFAULTS.initial_stopcode,
-      url_text: $("url_text").value || DEFAULTS.url_text,
-      support_text: $("support_text").value || DEFAULTS.support_text,
-      marquee_speed: Math.max(20, Number($("marquee_speed").value) || 155)
-    };
-  }
-
-  function updateArmLabel() {
+  function updateArmBtn() {
+    const sel = getPreset(state.selectedId);
     if (armedTimer) {
       const rem = Math.max(0, Math.ceil((armedEnd - performance.now()) / 1000));
-      $("btn-arm").textContent = `Cancel Countdown (${rem}s)`;
-      $("btn-arm").classList.add("btn-danger");
-      $("status-text").textContent = `Status: ARMED — triggering in ${rem}s`;
+      $("btn-arm-selected").textContent = `Cancel Arm (${rem}s)`;
+      $("btn-arm-selected").classList.add("btn-danger");
+      $("status-text").textContent = `Status: ARMED [${sel.title}] — launching in ${rem}s`;
     } else {
-      const d = Math.max(0, Number($("delay").value) || 0);
-      $("btn-arm").textContent = `Arm Countdown (${d}s)`;
-      $("btn-arm").classList.remove("btn-danger");
-      $("status-text").textContent = "Status: Ready";
+      $("btn-arm-selected").textContent = `Arm "${sel.id}" (${state.delay}s)`;
+      $("btn-arm-selected").classList.remove("btn-danger");
+      $("status-text").textContent = `Status: Ready (selected: ${sel.id}) — edits auto-save to browser storage`;
     }
   }
 
   function stopArm() {
-    if (armedTimer) {
-      clearInterval(armedTimer);
-      armedTimer = null;
-    }
-    updateArmLabel();
+    if (armedTimer) { clearInterval(armedTimer); armedTimer = null; }
+    updateArmBtn();
   }
 
+  function openConfigModal(id) {
+    editingId = id;
+    const p = getPreset(id);
+    $("cfg-title").textContent = `Configure Preset: ${p.title}`;
+    $("m-msg").value = p.msg;
+    $("m-sub").value = p.sub;
+    $("m-stopcode").value = p.stopcode;
+    $("m-wait").value = p.wait_text;
+    $("m-style").value = p.style;
+    $("m-color").value = p.color;
+    $("m-picker").value = /^#[0-9a-fA-F]{6}$/.test(p.color) ? p.color : "#0078D7";
+    $("m-face").value = p.face;
+    $("m-twist").value = p.twist_delay;
+    $("m-bsod").value = p.bsod_msg;
+    $("m-initstop").value = p.initial_stopcode;
+    $("m-url").value = p.url_text;
+    $("m-sup").value = p.support_text;
+    $("m-speed").value = p.marquee_speed;
+    $("cfg-save-state").textContent = isEdited(id) ? "Saved custom config" : "Using preset defaults";
+    $("cfg-modal").classList.add("open");
+  }
+
+  function closeConfigModal() {
+    $("cfg-modal").classList.remove("open");
+    editingId = null;
+  }
+
+  function persistModalEdits() {
+    if (!editingId) return;
+    const hex = /^#[0-9a-fA-F]{6}$/.test($("m-color").value.trim()) ? $("m-color").value.trim().toUpperCase() : "#0078D7";
+    state.overrides[editingId] = {
+      msg: $("m-msg").value,
+      sub: $("m-sub").value,
+      stopcode: $("m-stopcode").value,
+      wait_text: $("m-wait").value,
+      style: $("m-style").value,
+      color: hex,
+      face: $("m-face").value || ":(",
+      twist_delay: Math.max(0, Number($("m-twist").value) || 0),
+      bsod_msg: $("m-bsod").value || BASE_TEXT.bsod_msg,
+      initial_stopcode: $("m-initstop").value || BASE_TEXT.initial_stopcode,
+      url_text: $("m-url").value || BASE_TEXT.url_text,
+      support_text: $("m-sup").value || BASE_TEXT.support_text,
+      marquee_speed: Math.max(20, Number($("m-speed").value) || 155)
+    };
+    saveState();
+    $("cfg-save-state").textContent = "Auto-saved to browser";
+    renderCards();
+  }
+
+  /* ---------- Fullscreen BSOD Renderer ---------- */
   function computePct(elapsed, td) {
     if (td <= 0.1) return 99;
     const stops = [0, 0, 12, 24, 38, 53, 67, 82, 94, 99];
@@ -881,16 +1096,14 @@
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
-    updateArmLabel();
+    updateArmBtn();
   }
 
-  function startOverlay(isStrict) {
+  function startOverlay(cfg, isStrict) {
     stopArm();
-    const cfg = readCfg();
+    closeConfigModal();
     strictMode = isStrict;
-    escTaps = 0;
-    mashTimes = [];
-    touchTaps = 0;
+    escTaps = 0; mashTimes = []; touchTaps = 0;
 
     const ov = $("bsod-overlay");
     ov.style.setProperty("--bsod-bg", cfg.color);
@@ -905,29 +1118,21 @@
 
     const twistEl = $("b-twist-msg");
     twistEl.innerHTML = "";
-    let marqueeTrack = null;
-    let marqueeUnitW = 400;
+    let marqueeTrack = null, marqueeUnitW = 400;
 
     if (cfg.style === "marquee") {
       marqueeTrack = document.createElement("div");
       marqueeTrack.className = "bsod-marquee-track";
       const unit = `${cfg.msg}     /     `;
-      const s1 = document.createElement("span");
-      s1.textContent = unit;
-      const s2 = document.createElement("span");
-      s2.textContent = unit.repeat(5);
-      marqueeTrack.appendChild(s1);
-      marqueeTrack.appendChild(s2);
+      const s1 = document.createElement("span"); s1.textContent = unit;
+      const s2 = document.createElement("span"); s2.textContent = unit.repeat(5);
+      marqueeTrack.appendChild(s1); marqueeTrack.appendChild(s2);
       twistEl.appendChild(marqueeTrack);
     } else if (cfg.style === "reveal") {
-      const h = document.createElement("div");
-      h.className = "bsod-twist-head";
-      h.textContent = cfg.msg;
+      const h = document.createElement("div"); h.className = "bsod-twist-head"; h.textContent = cfg.msg;
       twistEl.appendChild(h);
       if (cfg.sub) {
-        const s = document.createElement("div");
-        s.className = "bsod-twist-sub";
-        s.textContent = cfg.sub;
+        const s = document.createElement("div"); s.className = "bsod-twist-sub"; s.textContent = cfg.sub;
         twistEl.appendChild(s);
       }
     }
@@ -936,22 +1141,16 @@
     ov.setAttribute("aria-hidden", "false");
     overlayActive = true;
 
-    /* Dynamically lock slot heights to max(before, after) so nothing ever overlaps or clips */
     requestAnimationFrame(() => {
-      const msgH = Math.max($("b-win-msg").scrollHeight, twistEl.scrollHeight) + 8;
-      $("b-msg-slot").style.minHeight = `${msgH}px`;
-      const progH = Math.max($("b-win-prog").scrollHeight, $("b-twist-prog").scrollHeight) + 4;
-      $("b-prog-slot").style.minHeight = `${progH}px`;
-      const stopH = Math.max($("b-win-stop").scrollHeight, $("b-twist-stop").scrollHeight) + 4;
-      $("b-stop-slot").style.minHeight = `${stopH}px`;
+      $("b-msg-slot").style.minHeight = `${Math.max($("b-win-msg").scrollHeight, twistEl.scrollHeight) + 8}px`;
+      $("b-prog-slot").style.minHeight = `${Math.max($("b-win-prog").scrollHeight, $("b-twist-prog").scrollHeight) + 4}px`;
+      $("b-stop-slot").style.minHeight = `${Math.max($("b-win-stop").scrollHeight, $("b-twist-stop").scrollHeight) + 4}px`;
       if (marqueeTrack && marqueeTrack.firstChild) {
         marqueeUnitW = Math.max(120, marqueeTrack.firstChild.getBoundingClientRect().width);
       }
     });
 
-    if (ov.requestFullscreen) {
-      ov.requestFullscreen().catch(() => {});
-    }
+    if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
 
     const startT = performance.now();
     const td = cfg.twist_delay;
@@ -960,21 +1159,16 @@
     function tick(now) {
       if (!overlayActive) return;
       const elapsed = (now - startT) / 1000;
-      const pct = computePct(elapsed, td);
-      $("b-win-prog").textContent = `${pct}% complete`;
-
+      $("b-win-prog").textContent = `${computePct(elapsed, td)}% complete`;
       const slotW = $("b-msg-slot").clientWidth || 800;
       const progH = $("b-prog-slot").clientHeight || 40;
 
       if (cfg.style === "classic" || elapsed < td) {
-        $("b-win-msg").style.transform = "translate3d(0,0,0)";
-        $("b-win-msg").style.opacity = "1";
+        $("b-win-msg").style.transform = "translate3d(0,0,0)"; $("b-win-msg").style.opacity = "1";
         twistEl.style.opacity = "0";
-        $("b-win-prog").style.transform = "translate3d(0,0,0)";
-        $("b-win-prog").style.opacity = "1";
+        $("b-win-prog").style.transform = "translate3d(0,0,0)"; $("b-win-prog").style.opacity = "1";
         $("b-twist-prog").style.opacity = "0";
-        $("b-win-stop").style.transform = "translate3d(0,0,0)";
-        $("b-win-stop").style.opacity = "1";
+        $("b-win-stop").style.transform = "translate3d(0,0,0)"; $("b-win-stop").style.opacity = "1";
         $("b-twist-stop").style.opacity = "0";
         if (elapsed < td) rafId = requestAnimationFrame(tick);
         return;
@@ -982,10 +1176,8 @@
 
       const tMsg = clamp01((elapsed - td) / slideDur);
       const eMsg = easeInOutCubic(tMsg);
-      const tProg = clamp01((elapsed - (td + 0.18)) / 0.72);
-      const eProg = easeOutCubic(tProg);
-      const tStop = clamp01((elapsed - (td + 0.28)) / 0.72);
-      const eStop = easeOutCubic(tStop);
+      const eProg = easeOutCubic(clamp01((elapsed - (td + 0.18)) / 0.72));
+      const eStop = easeOutCubic(clamp01((elapsed - (td + 0.28)) / 0.72));
 
       let more = false;
       if (cfg.style === "marquee") {
@@ -1001,7 +1193,7 @@
         $("b-win-msg").style.opacity = String(1 - clamp01(tMsg * 1.45));
         twistEl.style.transform = `translate3d(${((1 - easeOutCubic(tMsg)) * dist).toFixed(2)}px,0,0)`;
         twistEl.style.opacity = String(easeOutCubic(clamp01((tMsg - 0.08) / 0.85)));
-        if (tMsg < 1 || tProg < 1 || tStop < 1) more = true;
+        if (tMsg < 1 || eProg < 1 || eStop < 1) more = true;
       }
 
       $("b-win-prog").style.transform = `translate3d(0,${(-eProg * progH * 0.75).toFixed(2)}px,0)`;
@@ -1014,75 +1206,94 @@
       $("b-twist-stop").style.transform = `translate3d(${((1 - eStop) * 90).toFixed(2)}px,0,0)`;
       $("b-twist-stop").style.opacity = String(eStop);
 
-      if (more) rafId = requestAnimationFrame(tick);
-      else rafId = null;
+      rafId = more ? requestAnimationFrame(tick) : null;
     }
-
     rafId = requestAnimationFrame(tick);
   }
 
-  /* Events */
-  $("preset").addEventListener("change", (e) => applyPreset(e.target.value));
-  $("delay").addEventListener("input", updateArmLabel);
-  $("color_picker").addEventListener("input", (e) => setColor(e.target.value));
-  $("color_hex").addEventListener("input", (e) => {
-    if (/^#[0-9a-fA-F]{6}$/.test(e.target.value.trim())) $("color_picker").value = e.target.value.trim();
-  });
-  document.querySelectorAll("[data-color]").forEach((btn) => {
-    btn.addEventListener("click", () => setColor(btn.getAttribute("data-color")));
+  /* Bind controls */
+  ["m-msg", "m-sub", "m-stopcode", "m-wait", "m-style", "m-face", "m-twist",
+   "m-bsod", "m-initstop", "m-url", "m-sup", "m-speed"].forEach((id) => {
+    $(id).addEventListener("input", persistModalEdits);
+    $(id).addEventListener("change", persistModalEdits);
   });
 
-  $("btn-test").addEventListener("click", () => startOverlay(false));
-  $("btn-arm").addEventListener("click", () => {
-    if (armedTimer) { stopArm(); return; }
-    const d = Math.max(0, Number($("delay").value) || 0);
-    if (d <= 0) { startOverlay(true); return; }
-    armedEnd = performance.now() + d * 1000;
-    armedTimer = setInterval(() => {
-      if (performance.now() >= armedEnd) {
-        startOverlay(true);
-      } else {
-        updateArmLabel();
-      }
-    }, 250);
-    updateArmLabel();
+  $("m-picker").addEventListener("input", (e) => {
+    $("m-color").value = e.target.value.toUpperCase();
+    persistModalEdits();
   });
-
-  $("btn-reset").addEventListener("click", () => {
-    $("bsod_msg").value = DEFAULTS.bsod_msg;
-    $("initial_stopcode").value = DEFAULTS.initial_stopcode;
-    $("url_text").value = DEFAULTS.url_text;
-    $("support_text").value = DEFAULTS.support_text;
-    $("marquee_speed").value = DEFAULTS.marquee_speed;
-    applyPreset("mahal");
+  $("m-color").addEventListener("input", (e) => {
+    if (/^#[0-9a-fA-F]{6}$/.test(e.target.value.trim())) {
+      $("m-picker").value = e.target.value.trim();
+      persistModalEdits();
+    }
   });
-
-  $("btn-copy-link").addEventListener("click", () => {
-    const cfg = readCfg();
-    const u = new URL(window.location.href.split("?")[0]);
-    u.searchParams.set("preset", cfg.preset);
-    u.searchParams.set("style", cfg.style);
-    u.searchParams.set("color", cfg.color);
-    u.searchParams.set("msg", cfg.msg);
-    u.searchParams.set("sub", cfg.sub);
-    u.searchParams.set("stopcode", cfg.stopcode);
-    u.searchParams.set("wait_text", cfg.wait_text);
-    u.searchParams.set("delay", String(cfg.delay));
-    u.searchParams.set("twist_delay", String(cfg.twist_delay));
-    navigator.clipboard?.writeText(u.toString()).then(() => {
-      $("status-text").textContent = "Status: Shareable preset URL copied to clipboard.";
-    }).catch(() => {
-      window.prompt("Copy preset URL:", u.toString());
+  document.querySelectorAll("[data-mcolor]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const c = btn.getAttribute("data-mcolor");
+      $("m-color").value = c; $("m-picker").value = c;
+      persistModalEdits();
     });
   });
 
+  $("cfg-close").addEventListener("click", closeConfigModal);
+  $("cfg-modal").addEventListener("click", (e) => { if (e.target === $("cfg-modal")) closeConfigModal(); });
+  $("cfg-show").addEventListener("click", () => { if (editingId) startOverlay(getPreset(editingId), false); });
+  $("cfg-reset").addEventListener("click", () => {
+    if (!editingId) return;
+    delete state.overrides[editingId];
+    saveState();
+    openConfigModal(editingId);
+    renderCards();
+  });
+  $("cfg-copy").addEventListener("click", () => {
+    if (!editingId) return;
+    const p = getPreset(editingId);
+    const u = new URL(window.location.href.split("?")[0]);
+    u.searchParams.set("preset", p.id);
+    u.searchParams.set("style", p.style);
+    u.searchParams.set("color", p.color);
+    u.searchParams.set("msg", p.msg);
+    u.searchParams.set("sub", p.sub);
+    u.searchParams.set("stopcode", p.stopcode);
+    u.searchParams.set("wait_text", p.wait_text);
+    u.searchParams.set("twist_delay", String(p.twist_delay));
+    navigator.clipboard?.writeText(u.toString()).then(() => {
+      $("cfg-save-state").textContent = "Shareable link copied!";
+    }).catch(() => window.prompt("Copy preset link:", u.toString()));
+  });
+
+  $("quick-delay").addEventListener("change", (e) => {
+    state.delay = Math.max(0, Number(e.target.value) || 0);
+    saveState();
+    updateArmBtn();
+  });
+
+  $("btn-arm-selected").addEventListener("click", () => {
+    if (armedTimer) { stopArm(); return; }
+    const d = state.delay;
+    if (d <= 0) { startOverlay(getPreset(state.selectedId), true); return; }
+    armedEnd = performance.now() + d * 1000;
+    armedTimer = setInterval(() => {
+      if (performance.now() >= armedEnd) startOverlay(getPreset(state.selectedId), true);
+      else updateArmBtn();
+    }, 250);
+    updateArmBtn();
+  });
+
+  $("btn-reset-all").addEventListener("click", () => {
+    state = { selectedId: "mahal", delay: 60, overrides: {} };
+    saveState();
+    $("quick-delay").value = "60";
+    renderCards();
+  });
+
   window.addEventListener("keydown", (e) => {
-    if (!overlayActive) return;
-    if (e.ctrlKey && (e.key === "q" || e.key === "Q")) {
-      e.preventDefault();
-      stopOverlay();
+    if (!overlayActive) {
+      if (e.key === "Escape" && $("cfg-modal").classList.contains("open")) closeConfigModal();
       return;
     }
+    if (e.ctrlKey && (e.key === "q" || e.key === "Q")) { e.preventDefault(); stopOverlay(); return; }
     if (e.repeat) return;
     const now = performance.now();
     if (e.key === "Escape") {
@@ -1091,12 +1302,9 @@
       lastEsc = now;
       if (escTaps >= 3) { stopOverlay(); return; }
     }
-    /* Safety panic auto-close: pressing any keys frantically (8 keys in 1.5s) exits cleanly */
     mashTimes.push(now);
     if (mashTimes.length > 8) mashTimes.shift();
-    if (mashTimes.length === 8 && (now - mashTimes[0]) <= 1500) {
-      stopOverlay();
-    }
+    if (mashTimes.length === 8 && (now - mashTimes[0]) <= 1500) stopOverlay();
   });
 
   $("touch-exit-zone").addEventListener("click", () => {
@@ -1107,30 +1315,26 @@
   });
 
   document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement && overlayActive && !strictMode) {
-      stopOverlay();
-    }
+    if (!document.fullscreenElement && overlayActive && !strictMode) stopOverlay();
   });
 
-  /* Initialize defaults + apply any URL query parameters */
-  $("bsod_msg").value = DEFAULTS.bsod_msg;
-  $("initial_stopcode").value = DEFAULTS.initial_stopcode;
-  $("url_text").value = DEFAULTS.url_text;
-  $("support_text").value = DEFAULTS.support_text;
-  $("marquee_speed").value = DEFAULTS.marquee_speed;
-  applyPreset("mahal");
-
+  /* Init from localStorage + optional URL share params */
+  loadState();
   const params = new URLSearchParams(window.location.search);
-  if (params.has("preset")) applyPreset(params.get("preset"));
-  ["msg", "sub", "stopcode", "wait_text", "style", "delay", "twist_delay", "face",
-   "bsod_msg", "initial_stopcode", "url_text", "support_text", "marquee_speed"].forEach((k) => {
-    if (params.has(k)) $(k).value = params.get(k);
-  });
-  if (params.has("color")) setColor(params.get("color"));
-  updateArmLabel();
-  if (params.get("autostart") === "1") {
-    startOverlay(false);
+  if (params.has("preset")) {
+    const pid = params.get("preset");
+    if (DEFAULT_PRESETS.some((p) => p.id === pid)) state.selectedId = pid;
+    const ov = { ...(state.overrides[state.selectedId] || {}) };
+    ["msg", "sub", "stopcode", "wait_text", "style", "color", "face", "bsod_msg", "initial_stopcode", "url_text", "support_text"].forEach((k) => {
+      if (params.has(k)) ov[k] = params.get(k);
+    });
+    if (params.has("twist_delay")) ov.twist_delay = Math.max(0, Number(params.get("twist_delay")) || 0);
+    if (Object.keys(ov).length > 0) state.overrides[state.selectedId] = ov;
+    saveState();
   }
+  if ([0, 10, 30, 60, 120].includes(state.delay)) $("quick-delay").value = String(state.delay);
+  renderCards();
+  if (params.get("autostart") === "1") startOverlay(getPreset(state.selectedId), false);
 })();
 </script>
 </body>

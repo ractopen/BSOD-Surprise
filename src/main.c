@@ -22,7 +22,7 @@
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include "xdg-shell-client-protocol.h"
 
-#define BSOD_VERSION "0.0.1"
+#define BSOD_VERSION "0.0.2"
 #define MAX_OUTPUTS 8
 #define MAX_STR 512
 #define MAX_PATH_LEN 512
