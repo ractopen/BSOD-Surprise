@@ -1,0 +1,92 @@
+name: Build & Package (Linux Wayland + Windows EXE/MSI)
+
+on:
+  push:
+    branches: [ main, windows ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  linux-wayland:
+    name: Linux Wayland (x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Wayland & Cairo/Pango dev dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libwayland-dev wayland-protocols libcairo2-dev libpango1.0-dev libxkbcommon-dev
+
+      - name: Check dependencies, static analysis & build portable package
+        run: |
+          make check-deps
+          make analyze
+          make package
+          ./build/bsod-surprise --version
+          ./build/bsod-surprise presets
+
+      - name: Upload Linux Wayland tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsod-surprise-linux-x86_64
+          path: |
+            dist/bsod-surprise-*-linux-*.tar.gz
+            dist/bsod-surprise-*-linux-*.tar.gz.sha256
+
+  windows-exe-msi:
+    name: Windows Native Win32 (EXE + MSI)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile native Win32 bsod-surprise.exe (MinGW-w64)
+        shell: bash
+        run: |
+          mkdir -p build dist
+          windres -I windows windows/bsod-surprise.rc -O coff -o build/bsod-surprise.res.o
+          gcc -std=c11 -O3 -flto -Wall -Wextra -Werror -Wno-unused-parameter \
+            -fomit-frame-pointer -ffunction-sections -fdata-sections \
+            windows/src/main.c build/bsod-surprise.res.o \
+            -mwindows -municode -flto -Wl,--gc-sections -s \
+            -luser32 -lgdi32 -lcomctl32 -lcomdlg32 -lshell32 -lmsimg32 -ladvapi32 -lm \
+            -o build/bsod-surprise.exe
+          ls -lh build/bsod-surprise.exe
+          cp build/bsod-surprise.exe dist/bsod-surprise-x64.exe
+
+      - name: Smoke test bsod-surprise.exe on Windows runner
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\build\bsod-surprise.exe" -ArgumentList "--version" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "bsod-surprise.exe --version failed with $($p.ExitCode)" }
+          $p2 = Start-Process -FilePath ".\build\bsod-surprise.exe" -ArgumentList "--now", "-t", "0.3", "--auto-exit", "1.2" -PassThru -Wait
+          if ($p2.ExitCode -ne 0) { throw "bsod-surprise.exe overlay test failed with $($p2.ExitCode)" }
+          Write-Host "Windows executable smoke tests passed."
+
+      - name: Build WiX MSI Installer
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          wix --version
+          wix build windows/installer/BSOD-Surprise.wxs -arch x64 -o dist/BSOD-Surprise-0.0.1-x64.msi
+          Get-ChildItem dist/
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          Get-FileHash dist/bsod-surprise-x64.exe, dist/BSOD-Surprise-0.0.1-x64.msi -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path -Leaf $_.Path)" } |
+            Set-Content dist/windows-checksums.sha256
+          Get-Content dist/windows-checksums.sha256
+
+      - name: Upload Windows EXE & MSI artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsod-surprise-windows-x64
+          path: |
+            dist/bsod-surprise-x64.exe
+            dist/BSOD-Surprise-*-x64.msi
+            dist/windows-checksums.sha256

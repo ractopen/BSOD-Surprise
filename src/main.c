@@ -22,7 +22,7 @@
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include "xdg-shell-client-protocol.h"
 
-#define BSOD_VERSION "1.0.0"
+#define BSOD_VERSION "0.0.1"
 #define MAX_OUTPUTS 8
 #define MAX_STR 512
 #define MAX_PATH_LEN 512
@@ -38,6 +38,12 @@ typedef enum {
     BACKEND_LAYER = 1,
     BACKEND_XDG = 2,
 } WaylandBackend;
+
+typedef enum {
+    MON_ALL = 0,     /* BSOD on primary, matching solid color cover on secondary monitors */
+    MON_MIRROR = 1,  /* Full BSOD + synchronized sliding animation on EVERY monitor */
+    MON_PRIMARY = 2, /* Overlay on primary monitor only */
+} MonitorMode;
 
 typedef enum {
     CMD_RUN = 0,
@@ -75,6 +81,18 @@ static const BuiltinPreset g_presets[] = {
         .twist_delay_sec = 3.0,
         .face = ":(",
         .color_hex = "#0078D7",
+        .msg = "Mahal mo pa ba ako?",
+        .sub = "Your PC is actually fine. System requires an honest answer\nbefore returning to normal operation.",
+        .stopcode = "MAHAL_MO_PA_BA_AKO",
+        .wait_text = "Waiting for your answer...",
+    },
+    {
+        .name = "black",
+        .desc = "Windows 11 Black Screen (#111111) -> smooth slide reveal: \"Mahal mo pa ba ako?\"",
+        .style = STYLE_REVEAL,
+        .twist_delay_sec = 3.0,
+        .face = ":(",
+        .color_hex = "#111111",
         .msg = "Mahal mo pa ba ako?",
         .sub = "Your PC is actually fine. System requires an honest answer\nbefore returning to normal operation.",
         .stopcode = "MAHAL_MO_PA_BA_AKO",
@@ -146,6 +164,7 @@ static const BuiltinPreset g_presets[] = {
 typedef struct {
     Command cmd;
     WaylandBackend backend;
+    MonitorMode monitor_mode;
     double delay_sec;
     double twist_delay_sec;
     double marquee_speed;
@@ -216,6 +235,7 @@ typedef struct OutputSurface {
     int phys_h;
     bool configured;
     bool is_primary;
+    bool show_content;
     bool assets_ready;
     bool full_damage;
 
@@ -272,6 +292,9 @@ typedef struct App {
     bool running;
     int esc_taps;
     double last_esc_time;
+    double mash_times[8];
+    int mash_head;
+    int mash_count;
     char pid_path[MAX_PATH_LEN];
     bool owns_pidfile;
 } App;
@@ -352,6 +375,22 @@ static const char *style_to_str(AnimStyle st) {
         case STYLE_MARQUEE: return "marquee";
         case STYLE_CLASSIC: return "classic";
         default: return "reveal";
+    }
+}
+
+static bool parse_monitor_mode(const char *s, MonitorMode *out) {
+    if (!s) return false;
+    if (strcmp(s, "all") == 0) { *out = MON_ALL; return true; }
+    if (strcmp(s, "mirror") == 0) { *out = MON_MIRROR; return true; }
+    if (strcmp(s, "primary") == 0) { *out = MON_PRIMARY; return true; }
+    return false;
+}
+
+static const char *monitor_mode_to_str(MonitorMode m) {
+    switch (m) {
+        case MON_MIRROR: return "mirror";
+        case MON_PRIMARY: return "primary";
+        default: return "all";
     }
 }
 
@@ -500,6 +539,9 @@ static bool load_kv_file(const char *path, Config *cfg, bool allow_preset_ref) {
         } else if (strcmp(key, "style") == 0) {
             AnimStyle st;
             if (parse_style_str(val, &st)) cfg->style = st;
+        } else if (strcmp(key, "monitors") == 0) {
+            MonitorMode mm;
+            if (parse_monitor_mode(val, &mm)) cfg->monitor_mode = mm;
         } else if (strcmp(key, "font") == 0 && val[0] != '\0') {
             snprintf(cfg->font_family, sizeof(cfg->font_family), "%s", val);
         } else if (strcmp(key, "face") == 0) {
@@ -565,6 +607,7 @@ static bool write_starter_config(const char *path, const char *preset_name) {
         "\n"
         "# Every visual and text element is editable. Uncomment any key to override:\n"
         "# style = reveal          # reveal | marquee | classic\n"
+        "# monitors = all          # all (BSOD+cover) | mirror (BSOD on all) | primary\n"
         "# marquee_speed = 155     # pixels/sec for marquee style\n"
         "# font = Segoe UI, Noto Sans, Cantarell, Liberation Sans, DejaVu Sans, Sans\n"
         "# face = :(\n"
@@ -1031,7 +1074,7 @@ static void paint_static_bsod(OutputSurface *os, cairo_surface_t *target) {
     cairo_set_source_rgb(cr, cfg->bg_r, cfg->bg_g, cfg->bg_b);
     cairo_paint(cr);
 
-    if (!os->is_primary) {
+    if (!os->show_content) {
         cairo_destroy(cr);
         return;
     }
@@ -1077,7 +1120,7 @@ static void prepare_output_assets(OutputSurface *os) {
     double s = (double)H / 1080.0;
     os->layout_scale = s;
 
-    if (!os->is_primary) {
+    if (!os->show_content) {
         os->assets_ready = true;
         os->full_damage = true;
         return;
@@ -1299,7 +1342,7 @@ static void render_frame(OutputSurface *os) {
     bool need_more_frames = false;
     const Config *cfg = &os->app->cfg;
 
-    if (os->is_primary) {
+    if (os->show_content) {
         cairo_t *cr = cairo_create(dst);
 
         double elapsed = now_monotonic() - os->app->start_time;
@@ -1407,7 +1450,7 @@ static void render_frame(OutputSurface *os) {
     wl_surface_set_buffer_scale(os->surface, os->scale);
     wl_surface_attach(os->surface, buf->wl_buf, 0, 0);
 
-    if (os->full_damage || !os->is_primary) {
+    if (os->full_damage || !os->show_content) {
         wl_surface_damage_buffer(os->surface, 0, 0, os->phys_w, os->phys_h);
         os->full_damage = false;
     } else {
@@ -1645,6 +1688,22 @@ static void keyboard_key(void *data, struct wl_keyboard *kb, uint32_t serial, ui
         app->last_esc_time = t;
         if (app->esc_taps >= 3) {
             app->running = false;
+            return;
+        }
+    }
+
+    /* Safety panic auto-close: pressing any keys frantically (8 keys within 1.5s) exits cleanly */
+    {
+        double t = now_monotonic();
+        app->mash_times[app->mash_head] = t;
+        app->mash_head = (app->mash_head + 1) % 8;
+        if (app->mash_count < 8) app->mash_count++;
+        if (app->mash_count == 8) {
+            double oldest = app->mash_times[app->mash_head];
+            if (t - oldest <= 1.5) {
+                app->running = false;
+                return;
+            }
         }
     }
 }
@@ -1992,9 +2051,11 @@ static bool write_custom_config_file(const char *path, const Config *cfg, const 
         "delay = %.0f\n"
         "twist_delay = %.1f\n"
         "style = %s\n"
+        "monitors = %s\n"
         "face = %s\n"
         "color = %s\n",
         cfg->delay_sec, cfg->twist_delay_sec, style_to_str(cfg->style),
+        monitor_mode_to_str(cfg->monitor_mode),
         cfg->face, cfg->color_hex);
 
     if (!preset_ref || preset_ref[0] == '\0') {
@@ -2087,15 +2148,18 @@ static bool run_setup_wizard(Config *cfg) {
         }
     }
 
-    /* Step 3: Timing */
-    printf("\n[3/4] Timing & Config:\n");
-    char delay_in[32], twist_in[32];
+    /* Step 3: Timing & Multi-Monitor */
+    printf("\n[3/4] Timing, Multi-Monitor & Config:\n");
+    char delay_in[32], twist_in[32], mon_in[32];
     prompt_line("Countdown delay in seconds when armed", "60", delay_in, sizeof(delay_in));
     prompt_line("Seconds of legit BSOD before sliding twist", "3.0", twist_in, sizeof(twist_in));
+    prompt_line("Multi-monitor mode (all / mirror / primary)", monitor_mode_to_str(cfg->monitor_mode), mon_in, sizeof(mon_in));
     cfg->delay_sec = atof(delay_in);
     if (cfg->delay_sec < 0.0) cfg->delay_sec = 0.0;
     cfg->twist_delay_sec = atof(twist_in);
     if (cfg->twist_delay_sec < 0.0) cfg->twist_delay_sec = 0.0;
+    MonitorMode mm;
+    if (parse_monitor_mode(mon_in, &mm)) cfg->monitor_mode = mm;
 
     if (write_custom_config_file(cfg->config_path, cfg, saved_preset_name)) {
         printf("  Saved default config to %s\n", cfg->config_path);
@@ -2167,6 +2231,7 @@ static void cmd_status(const Config *cfg, const char *pid_path) {
     printf("Config file : %s (%s)\n", cfg->config_path, file_exists(cfg->config_path) ? "loaded" : "built-in defaults");
     printf("Preset      : %s\n", cfg->preset_name);
     printf("Style       : %s\n", style_to_str(cfg->style));
+    printf("Monitors    : %s\n", monitor_mode_to_str(cfg->monitor_mode));
     printf("Delay       : %.0fs (twist after %.1fs)\n", cfg->delay_sec, cfg->twist_delay_sec);
     printf("Color / Face: %s / %s\n", cfg->color_hex, cfg->face);
     printf("Font        : %s\n", cfg->font_family);
@@ -2249,6 +2314,7 @@ static void print_usage(const char *prog) {
         "      --face <text>          Emoticon face (default: \":(\")\n"
         "      --color <#RRGGBB>      Background hex color (default: #0078D7)\n"
         "      --font <family>        Font family list (default: Segoe UI / Noto Sans / Sans)\n"
+        "      --monitors <mode>      Multi-monitor mode: all | mirror | primary (default: all)\n"
         "      --backend <mode>       Wayland shell backend: auto | layer | xdg\n"
         "      --strict               Require Ctrl+Q or 3x Esc to dismiss\n"
         "      --easy-exit            Allow single Esc to dismiss\n"
@@ -2389,6 +2455,12 @@ static bool parse_args(int argc, char **argv, Config *cfg, char *edit_or_use_arg
                 return false;
             }
             snprintf(cfg->color_hex, sizeof(cfg->color_hex), "%s", hex);
+        } else if (strcmp(argv[i], "--monitors") == 0 && i + 1 < argc) {
+            const char *m = argv[++i];
+            if (!parse_monitor_mode(m, &cfg->monitor_mode)) {
+                fprintf(stderr, "Unknown monitor mode: '%s' (expected all, mirror, or primary)\n", m);
+                return false;
+            }
         } else if (strcmp(argv[i], "--backend") == 0 && i + 1 < argc) {
             const char *b = argv[++i];
             if (strcmp(b, "auto") == 0) cfg->backend = BACKEND_AUTO;
@@ -2601,7 +2673,14 @@ int main(int argc, char **argv) {
     app.start_time = now_monotonic();
     app.running = true;
 
-    for (int i = 0; i < app.output_count; i++) {
+    int surfaces_to_create = app.output_count;
+    if (app.cfg.monitor_mode == MON_PRIMARY && surfaces_to_create > 1) {
+        surfaces_to_create = 1;
+    }
+
+    for (int i = 0; i < surfaces_to_create; i++) {
+        app.outputs[i].show_content =
+            app.outputs[i].is_primary || (app.cfg.monitor_mode == MON_MIRROR);
         if (!setup_output_surface(&app.outputs[i])) {
             fprintf(stderr, "Failed to create Wayland overlay surface\n");
             cleanup_app(&app);
