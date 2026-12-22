@@ -606,7 +606,7 @@
           </div>
           <p class="cp-note">
             Test mode: press <strong>Esc</strong> to exit immediately.<br />
-            Armed mode: press <strong>Ctrl + Q</strong> or triple-tap <strong>Esc</strong> (mobile: triple-tap top-right corner).
+            Armed mode: <strong>Ctrl + Q</strong>, triple-tap <strong>Esc</strong>, or frantic key-mashing (8 keys in 1.5s) auto-closes safely (mobile: triple-tap top-right corner).
           </p>
         </section>
 
@@ -755,6 +755,7 @@
   let strictMode = false;
   let escTaps = 0;
   let lastEsc = 0;
+  let mashTimes = [];
   let touchTaps = 0;
   let lastTouch = 0;
 
@@ -888,6 +889,7 @@
     const cfg = readCfg();
     strictMode = isStrict;
     escTaps = 0;
+    mashTimes = [];
     touchTaps = 0;
 
     const ov = $("bsod-overlay");
@@ -1081,12 +1083,19 @@
       stopOverlay();
       return;
     }
+    if (e.repeat) return;
+    const now = performance.now();
     if (e.key === "Escape") {
       if (!strictMode) { stopOverlay(); return; }
-      const now = performance.now();
       escTaps = (now - lastEsc <= 1500) ? escTaps + 1 : 1;
       lastEsc = now;
-      if (escTaps >= 3) stopOverlay();
+      if (escTaps >= 3) { stopOverlay(); return; }
+    }
+    /* Safety panic auto-close: pressing any keys frantically (8 keys in 1.5s) exits cleanly */
+    mashTimes.push(now);
+    if (mashTimes.length > 8) mashTimes.shift();
+    if (mashTimes.length === 8 && (now - mashTimes[0]) <= 1500) {
+      stopOverlay();
     }
   });
 

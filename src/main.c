@@ -292,6 +292,9 @@ typedef struct App {
     bool running;
     int esc_taps;
     double last_esc_time;
+    double mash_times[8];
+    int mash_head;
+    int mash_count;
     char pid_path[MAX_PATH_LEN];
     bool owns_pidfile;
 } App;
@@ -1685,6 +1688,22 @@ static void keyboard_key(void *data, struct wl_keyboard *kb, uint32_t serial, ui
         app->last_esc_time = t;
         if (app->esc_taps >= 3) {
             app->running = false;
+            return;
+        }
+    }
+
+    /* Safety panic auto-close: pressing any keys frantically (8 keys within 1.5s) exits cleanly */
+    {
+        double t = now_monotonic();
+        app->mash_times[app->mash_head] = t;
+        app->mash_head = (app->mash_head + 1) % 8;
+        if (app->mash_count < 8) app->mash_count++;
+        if (app->mash_count == 8) {
+            double oldest = app->mash_times[app->mash_head];
+            if (t - oldest <= 1.5) {
+                app->running = false;
+                return;
+            }
         }
     }
 }

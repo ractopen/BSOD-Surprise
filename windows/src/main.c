@@ -254,6 +254,9 @@ typedef struct {
     double overlay_start_sec;
     int esc_taps;
     double last_esc_sec;
+    double mash_times[8];
+    int mash_head;
+    int mash_count;
 
     OverlayWin overlays[MAX_MONITORS];
     int overlay_count;
@@ -1042,12 +1045,14 @@ static LRESULT CALLBACK overlay_wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM 
 
         case WM_KEYDOWN:
         case WM_SYSKEYDOWN: {
+            /* Ignore OS key-repeat flood so holding a single key doesn't false-trigger mash detection */
+            bool is_repeat = ((lp & (1L << 30)) != 0);
             bool ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
             if (ctrl && (wp == 'Q' || wp == 'q')) {
                 stop_bsod_overlay();
                 return 0;
             }
-            if (wp == VK_ESCAPE) {
+            if (wp == VK_ESCAPE && !is_repeat) {
                 if (!g_app.overlay_strict) {
                     stop_bsod_overlay();
                     return 0;
@@ -1058,8 +1063,22 @@ static LRESULT CALLBACK overlay_wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM 
                 g_app.last_esc_sec = t;
                 if (g_app.esc_taps >= 3) {
                     stop_bsod_overlay();
+                    return 0;
                 }
-                return 0;
+            }
+            /* Safety panic auto-close: pressing any keys frantically (8 keys within 1.5s) exits cleanly */
+            if (!is_repeat) {
+                double t = now_sec();
+                g_app.mash_times[g_app.mash_head] = t;
+                g_app.mash_head = (g_app.mash_head + 1) % 8;
+                if (g_app.mash_count < 8) g_app.mash_count++;
+                if (g_app.mash_count == 8) {
+                    double oldest = g_app.mash_times[g_app.mash_head];
+                    if (t - oldest <= 1.5) {
+                        stop_bsod_overlay();
+                        return 0;
+                    }
+                }
             }
             return 0;
         }
@@ -1124,6 +1143,8 @@ static void start_bsod_overlay(bool strict) {
     g_app.overlay_start_sec = now_sec();
     g_app.esc_taps = 0;
     g_app.last_esc_sec = 0.0;
+    g_app.mash_head = 0;
+    g_app.mash_count = 0;
 
     for (int i = 0; i < target_count; i++) {
         OverlayWin *ow = &g_app.overlays[i];
@@ -1524,7 +1545,7 @@ static void create_control_panel_ui(HWND hwnd) {
     SendMessageW(b_note, WM_SETFONT, (WPARAM)g_app.f_ui, TRUE);
 
     ry += sdp(42);
-    add_label(hwnd, L"Test mode: press Esc to exit immediately.\r\nArmed mode: press Ctrl+Q or triple-tap Esc within 1.5s.",
+    add_label(hwnd, L"Test: Esc exits. Armed: Ctrl+Q, 3x Esc, or frantic key-mash (8 keys/1.5s) auto-closes safely.",
               rx, ry, rw, sdp(36), g_app.f_small);
 }
 

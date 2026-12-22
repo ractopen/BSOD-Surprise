@@ -63,7 +63,7 @@ Built in pure native C11 Win32 (`user32`, `gdi32`, `comctl32`, `msimg32`) with z
 
 - **Classic Windows 10 Control Panel UI**: Clean white surface, deep-blue `#003399` header, green `#006600` category sections, native `ComCtl32` v6 controls, built-in Windows color picker (`ChooseColor`), live color swatch, and System Tray icon.
 - **Per-Monitor V2 HiDPI & Multi-Monitor Responsive**: Enumerates all screens via `EnumDisplayMonitors()` with three configurable modes (`all`, `mirror`, `primary`), dynamically scaling typography and layout metrics to every monitor resolution (720p, 1080p, 1440p, 4K, ultrawide, portrait).
-- **Global Hotkeys + Silent Tray Arming**: Register `Ctrl+Alt+B`, `Win+Shift+B`, `Ctrl+Shift+B`, or `Alt+Shift+B` directly inside the UI, hide to System Tray while armed, and dismiss cleanly with `Ctrl+Q` or triple-tap `Esc` (or single `Esc` in Test mode).
+- **Global Hotkeys, Silent Tray Arming & Panic Safety**: Register `Ctrl+Alt+B`, `Win+Shift+B`, `Ctrl+Shift+B`, or `Alt+Shift+B` directly inside the UI, hide to System Tray while armed, and dismiss cleanly with `Ctrl+Q`, triple-tap `Esc`, or frantic key-mashing (8 keys within 1.5s auto-closes for safety so nobody ever hard-reboots the PC).
 - **Zero-Admin `.msi` Installer**: Per-user WiX MSI installs cleanly into `%LOCALAPPDATA%\Programs\BSOD-Surprise` with Start Menu & Desktop shortcuts and Add/Remove Programs uninstaller.
 - **Shared Config Format**: Saves to `%APPDATA%\BSOD-Surprise\config.conf` using the exact same `key = value` format as Linux Wayland.
 
