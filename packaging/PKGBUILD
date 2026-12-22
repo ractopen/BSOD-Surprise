@@ -1,6 +1,6 @@
 # Maintainer: ractopen <197402134+ractopen@users.noreply.github.com>
 pkgname=bsod-surprise
-pkgver=0.0.1
+pkgver=0.0.2
 pkgrel=1
 pkgdesc="Ultra-lightweight native C Wayland Windows BSOD overlay with smooth sliding text twist"
 arch=('x86_64' 'aarch64')

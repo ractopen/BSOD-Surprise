@@ -71,13 +71,13 @@ jobs:
           dotnet tool install --global wix --version 5.0.2
           $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
           wix --version
-          wix build windows/installer/BSOD-Surprise.wxs -arch x64 -o dist/BSOD-Surprise-0.0.1-x64.msi
+          wix build windows/installer/BSOD-Surprise.wxs -arch x64 -o dist/BSOD-Surprise-0.0.2-x64.msi
           Get-ChildItem dist/
 
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
-          Get-FileHash dist/bsod-surprise-x64.exe, dist/BSOD-Surprise-0.0.1-x64.msi -Algorithm SHA256 |
+          Get-FileHash dist/bsod-surprise-x64.exe, dist/BSOD-Surprise-0.0.2-x64.msi -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path -Leaf $_.Path)" } |
             Set-Content dist/windows-checksums.sha256
           Get-Content dist/windows-checksums.sha256

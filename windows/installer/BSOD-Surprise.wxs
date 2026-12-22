@@ -1,7 +1,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="BSOD-Surprise"
            Manufacturer="ractopen"
-           Version="0.0.1.0"
+           Version="0.0.2.0"
            UpgradeCode="7B8F6C2A-9D4E-4E1B-A3F1-90B2C78E4511"
            Scope="perUser"
            Compressed="yes">

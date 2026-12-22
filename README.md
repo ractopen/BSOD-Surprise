@@ -4,7 +4,7 @@
 
 **Ultra-lightweight native C Windows & Linux Wayland BSOD overlay with a smooth sliding text twist — plus a zero-install Web Edition.**
 
-[![Version](https://img.shields.io/badge/Version-v0.0.1-0078D7?style=for-the-badge)](https://github.com/ractopen/BSOD-Surprise/releases/tag/v0.0.1)
+[![Version](https://img.shields.io/badge/Version-v0.0.2-0078D7?style=for-the-badge)](https://github.com/ractopen/BSOD-Surprise/releases/tag/v0.0.2)
 [![Linux Wayland](https://img.shields.io/badge/Linux-Wayland_Native_(~72_KB)-0078D7?style=for-the-badge&logo=wayland&logoColor=white)](#linux-wayland-quick-start)
 [![Windows](https://img.shields.io/badge/Windows-Win32_MSI_%2F_EXE-006600?style=for-the-badge&logo=windows&logoColor=white)](#windows-edition-classic-control-panel--msi)
 [![Web Edition](https://img.shields.io/badge/Live_Demo-GitHub_Pages-1E88E5?style=for-the-badge&logo=githubpages&logoColor=white)](https://ractopen.github.io/BSOD-Surprise/)
@@ -61,9 +61,8 @@ Start with an authentic Windows 10/11 Blue (or Black) Screen of Death (`0%` -> `
 
 Built in pure native C11 Win32 (`user32`, `gdi32`, `comctl32`, `msimg32`) with zero .NET, zero Electron, and zero runtime dependencies:
 
-- **Classic Windows 10 Control Panel UI**: Clean white surface, deep-blue `#003399` header, green `#006600` category sections, native `ComCtl32` v6 controls, built-in Windows color picker (`ChooseColor`), live color swatch, and System Tray icon.
-- **Per-Monitor V2 HiDPI & Multi-Monitor Responsive**: Enumerates all screens via `EnumDisplayMonitors()` with three configurable modes (`all`, `mirror`, `primary`), dynamically scaling typography and layout metrics to every monitor resolution (720p, 1080p, 1440p, 4K, ultrawide, portrait).
-- **Global Hotkeys, Silent Tray Arming & Panic Safety**: Register `Ctrl+Alt+B`, `Win+Shift+B`, `Ctrl+Shift+B`, or `Alt+Shift+B` directly inside the UI, hide to System Tray while armed, and dismiss cleanly with `Ctrl+Q`, triple-tap `Esc`, or frantic key-mashing (8 keys within 1.5s auto-closes for safety so nobody ever hard-reboots the PC).
+- **Classic Windows 10 Control Panel Preset Gallery**: Visual 2x3 clickable BSOD preset cards (Blue Mode, Win11 Black Mode, Sliding Ticker, Lambing, Miss Na Kita, Classic BSOD) — click **`Show`** to launch straight up (using your saved config if edited) or **`Configure`** to customize in an on-demand popup. Every edit auto-saves automatically to `%APPDATA%\BSOD-Surprise\`.
+- **1-Click Global Hotkey Recorder & Silent Tray Arming**: Click the **`Hotkey`** button and press any key combo (`Ctrl+Alt+B`, `Win+Shift+B`, `F9`, etc.) to bind immediately via `RegisterHotKey()`, hide to System Tray while armed, and dismiss cleanly with `Ctrl+Q`, triple-tap `Esc`, or frantic key-mashing (8 keys within 1.5s auto-closes for safety).
 - **Zero-Admin `.msi` Installer**: Per-user WiX MSI installs cleanly into `%LOCALAPPDATA%\Programs\BSOD-Surprise` with Start Menu & Desktop shortcuts and Add/Remove Programs uninstaller.
 - **Shared Config Format**: Saves to `%APPDATA%\BSOD-Surprise\config.conf` using the exact same `key = value` format as Linux Wayland.
 
@@ -211,7 +210,7 @@ cd BSOD-Surprise
 make check-deps
 make
 make user-install    # ~/.local/bin/bsod-surprise (or `sudo make install` for /usr/local/bin)
-make package         # builds portable dist/bsod-surprise-0.0.1-linux-<arch>.tar.gz
+make package         # builds portable dist/bsod-surprise-0.0.2-linux-<arch>.tar.gz
 ```
 
 ### Windows (`.exe` + `.msi`)
